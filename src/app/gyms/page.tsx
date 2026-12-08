@@ -77,7 +77,7 @@ export default function GymsPage() {
   };
 
   return (
-    <div className="mx-auto w-full max-w-md space-y-5 px-4 pb-28 pt-6 md:max-w-3xl lg:max-w-5xl">
+    <div className="mx-auto w-full max-w-md space-y-5 px-4 pb-36 pt-6 md:max-w-3xl md:pb-12 md:pt-24 lg:max-w-5xl">
       <header className="flex items-center justify-between">
         <div>
           <p className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
@@ -118,8 +118,32 @@ export default function GymsPage() {
         <p className="py-10 text-center text-sm text-zinc-400">
           Cargando gimnasios...
         </p>
+      ) : gyms.length === 0 ? (
+        <section className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-8 text-center space-y-3">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-zinc-700 bg-zinc-950/60 text-zinc-200">
+            <Plus className="h-6 w-6" />
+          </div>
+          <div className="space-y-1">
+            <h2 className="text-base font-bold text-white">
+              Aún no hay gimnasios registrados
+            </h2>
+            <p className="mx-auto max-w-sm text-xs text-zinc-400">
+              Agrega tus gimnasios y marca qué máquinas están operativas para que tus rutinas se adapten automáticamente.
+            </p>
+          </div>
+          {!showWizard && !editingGym && (
+            <button
+              type="button"
+              onClick={() => setShowWizard(true)}
+              className="btn-accent inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-bold"
+            >
+              <Plus className="h-4 w-4" />
+              Crear mi primer gimnasio
+            </button>
+          )}
+        </section>
       ) : (
-        <div className="space-y-4">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {gyms.map((gym) => {
             const operationalCount = gym.equipment.filter(
               (e) => e.isOperational

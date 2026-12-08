@@ -118,7 +118,7 @@ export function DashboardView() {
   const maxScore = Math.max(1, ...competitors.map((c) => c.weeklyScore));
 
   return (
-    <div className="mx-auto w-full max-w-md space-y-6 px-4 pb-28 pt-6 md:max-w-3xl lg:max-w-5xl">
+    <div className="mx-auto w-full max-w-md space-y-6 px-4 pb-36 pt-6 md:max-w-3xl md:pb-12 md:pt-24 lg:max-w-5xl">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
           <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
@@ -285,7 +285,7 @@ export function DashboardView() {
           </span>
           <Link
             href="/gyms"
-            className="text-accent inline-flex items-center gap-1 hover:underline"
+            className="inline-flex items-center gap-1 text-zinc-200 hover:text-white hover:underline"
           >
             <Plus className="h-3 w-3" />
             Nuevo Gym
@@ -338,27 +338,24 @@ export function DashboardView() {
           <span>Ver Estadísticas y Gráficas Completas →</span>
         </Link>
       </section>
-        </div>
-
-        <div className="space-y-6 lg:col-span-5">
 
       {/* Agenda Semanal de Pareja */}
       <section className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-4 space-y-2.5">
         <div className="flex items-center justify-between">
           <h2 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-zinc-400">
-            <Calendar className="h-4 w-4 text-blue-400" />
+            <Calendar className="h-4 w-4 text-zinc-300" />
             Agenda de la Semana
           </h2>
           <Link
             href="/schedule"
-            className="text-accent text-xs font-medium hover:underline"
+            className="text-xs font-medium text-zinc-200 hover:text-white hover:underline"
           >
             Editar →
           </Link>
         </div>
 
         {weeklySchedule.every((d) => d.slots.length === 0) ? (
-          <p className="text-xs text-zinc-500">
+          <p className="text-xs text-zinc-400">
             Aún no han guardado sus horarios. Toca <strong>Editar</strong> para agendar qué días pueden ir.
           </p>
         ) : (
@@ -399,6 +396,9 @@ export function DashboardView() {
           </div>
         )}
       </section>
+        </div>
+
+        <div className="space-y-6 lg:col-span-5">
 
       {/* Medallero de Pareja */}
       <section className="space-y-2.5">
@@ -407,18 +407,22 @@ export function DashboardView() {
           Logros de la Pareja
         </h2>
         <div className="grid grid-cols-2 gap-2.5">
-          {achievements.map((ach) => {
+          {achievements.map((ach, idx) => {
             const owners = competitors.filter((c) =>
               c.unlockedAchievementIds.includes(ach.id)
             );
             const unlocked = owners.length > 0;
+            const isLastOdd =
+              achievements.length % 2 === 1 && idx === achievements.length - 1;
             return (
               <div
                 key={ach.id}
                 className={`rounded-2xl border p-3 ${
+                  isLastOdd ? 'col-span-2' : ''
+                } ${
                   unlocked
                     ? 'border-amber-500/40 bg-amber-950/20'
-                    : 'border-zinc-800 bg-zinc-900/30 opacity-60'
+                    : 'border-zinc-800 bg-zinc-900/60'
                 }`}
               >
                 <div className="flex items-center justify-between">

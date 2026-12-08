@@ -68,9 +68,9 @@ export function WebPushSetup({ userId, userName }: WebPushSetupProps) {
   };
 
   return (
-    <div className="rounded-xl border border-blue-500/30 bg-blue-950/20 p-3 space-y-2">
+    <div className="rounded-xl border border-zinc-700/70 bg-zinc-950/50 p-3 space-y-2">
       <div className="flex items-center justify-between">
-        <span className="flex items-center gap-1.5 text-xs font-bold text-blue-300">
+        <span className="flex items-center gap-1.5 text-xs font-bold text-zinc-200">
           <Bell className="h-4 w-4" />
           Notificaciones Web (Principal)
         </span>

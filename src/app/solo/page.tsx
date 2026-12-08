@@ -60,7 +60,7 @@ export default function SoloPage() {
 
   return (
     <div className="min-h-screen" style={{ backgroundColor: theme.bgHex }}>
-      <div className="mx-auto flex w-full max-w-md justify-end px-4 pt-4 md:max-w-3xl lg:max-w-5xl">
+      <div className="mx-auto flex w-full max-w-md justify-end px-4 pt-4 md:max-w-3xl md:pt-20 lg:max-w-5xl">
         <button
           type="button"
           onClick={handleSwitchProfile}

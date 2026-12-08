@@ -40,11 +40,23 @@
 }
 
 /* Las tarjetas estándar heredan el color de tarjeta personalizado */
+.bg-zinc-900\/95,
 .bg-zinc-900\/80,
 .bg-zinc-900\/60,
 .bg-zinc-900\/50,
-.bg-zinc-900\/40 {
+.bg-zinc-900\/40,
+.bg-zinc-900\/30,
+.bg-zinc-900 {
   background-color: var(--app-card, #18181b) !important;
+}
+
+/* Contraste legible para textos secundarios sobre fondos personalizados oscuros */
+html[data-theme-mode='dark'] .text-zinc-400 {
+  color: rgba(255, 255, 255, 0.78);
+}
+
+html[data-theme-mode='dark'] .text-zinc-500 {
+  color: rgba(255, 255, 255, 0.65);
 }
 
 /* Adaptación automática cuando el fondo de página es claro */
@@ -58,18 +70,22 @@ html[data-theme-mode='light'] .border-zinc-700 {
 }
 
 /* Adaptación automática cuando las tarjetas son claras */
+html[data-card-mode='light'] .bg-zinc-900\/95,
 html[data-card-mode='light'] .bg-zinc-900\/80,
 html[data-card-mode='light'] .bg-zinc-900\/60,
 html[data-card-mode='light'] .bg-zinc-900\/50,
 html[data-card-mode='light'] .bg-zinc-900\/40,
+html[data-card-mode='light'] .bg-zinc-900\/30,
 html[data-card-mode='light'] .bg-zinc-900 {
   color: #18181b;
 }
 
+html[data-card-mode='light'] .bg-zinc-900\/95 .text-white,
 html[data-card-mode='light'] .bg-zinc-900\/80 .text-white,
 html[data-card-mode='light'] .bg-zinc-900\/60 .text-white,
 html[data-card-mode='light'] .bg-zinc-900\/50 .text-white,
 html[data-card-mode='light'] .bg-zinc-900\/40 .text-white,
+html[data-card-mode='light'] .bg-zinc-900\/30 .text-white,
 html[data-card-mode='light'] .bg-zinc-900 .text-white,
 html[data-theme-mode='light'] h1.text-white,
 html[data-theme-mode='light'] h2.text-white {
@@ -85,9 +101,11 @@ html[data-card-mode='light'] .bg-zinc-900\/50 .text-zinc-300 {
   color: #27272a !important;
 }
 
+html[data-card-mode='light'] .bg-zinc-900\/95 .text-zinc-400,
 html[data-card-mode='light'] .bg-zinc-900\/80 .text-zinc-400,
 html[data-card-mode='light'] .bg-zinc-900\/60 .text-zinc-400,
 html[data-card-mode='light'] .bg-zinc-900\/50 .text-zinc-400,
+html[data-card-mode='light'] .bg-zinc-900\/30 .text-zinc-400,
 html[data-card-mode='light'] .bg-zinc-900\/40 .text-zinc-500,
 html[data-theme-mode='light'] .text-zinc-400 {
   color: #52525b !important;

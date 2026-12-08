@@ -125,9 +125,9 @@ export default function SchedulePage() {
   };
 
   return (
-    <div className="mx-auto w-full max-w-md space-y-5 px-4 pb-28 pt-6 md:max-w-3xl lg:max-w-5xl">
+    <div className="mx-auto w-full max-w-md space-y-5 px-4 pb-36 pt-6 md:max-w-3xl md:pb-12 md:pt-24 lg:max-w-5xl">
       <header>
-        <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-blue-400">
+        <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-zinc-300">
           <Calendar className="h-3.5 w-3.5" />
           Planificación Semanal
         </p>
@@ -139,6 +139,8 @@ export default function SchedulePage() {
         </p>
       </header>
 
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+        <div className="space-y-4 lg:col-span-5">
       {/* Formulario rápido de disponibilidad */}
       <form
         onSubmit={handleAddSlot}
@@ -285,20 +287,22 @@ export default function SchedulePage() {
                 >
                   {adaptingUserId === u.id
                     ? 'Adaptando rutinas...'
-                    : `Adaptar rutinas de ${u.name} a ${u.scheduledDaysCount} días`}
+                    : `Adaptar rutinas de ${u.name} a ${u.scheduledDaysCount} ${u.scheduledDaysCount === 1 ? 'día' : 'días'}`}
                 </button>
               </div>
             ))}
         </section>
       )}
+        </div>
 
+        <div className="lg:col-span-7">
       {/* Vista por día de la semana */}
       {loading ? (
         <p className="py-6 text-center text-xs text-zinc-400">
           Cargando semana...
         </p>
       ) : (
-        <div className="space-y-2.5">
+        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
           {overview.map((day) => (
             <section
               key={day.dayOfWeek}
@@ -363,6 +367,8 @@ export default function SchedulePage() {
           ))}
         </div>
       )}
+        </div>
+      </div>
 
       <BottomNav />
     </div>

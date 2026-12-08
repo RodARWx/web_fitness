@@ -258,7 +258,7 @@ export default function ProfileSetupPage() {
 
   return (
     <div className="min-h-screen" style={{ backgroundColor: bgColor }}>
-      <div className="mx-auto w-full max-w-md space-y-5 px-4 pb-28 pt-6 md:max-w-3xl lg:max-w-5xl">
+      <div className="mx-auto w-full max-w-md space-y-5 px-4 pb-36 pt-6 md:max-w-3xl md:pb-12 md:pt-24 lg:max-w-5xl">
         <header className="flex flex-wrap items-center justify-between gap-3">
           <div className="min-w-0">
             <p className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
@@ -278,7 +278,7 @@ export default function ProfileSetupPage() {
         </header>
 
         {/* Selector de quién editar */}
-        <div className="grid grid-cols-2 gap-2.5 sm:max-w-lg">
+        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:max-w-lg">
           {profiles.map((p) => {
             const active = p.id === selectedId;
             return (

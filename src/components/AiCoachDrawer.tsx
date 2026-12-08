@@ -73,7 +73,7 @@ export function AiCoachDrawer() {
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="border-accent text-accent fixed bottom-20 right-3 z-30 flex items-center gap-1.5 rounded-full border bg-zinc-900/95 px-3.5 py-2 text-xs font-bold shadow-lg backdrop-blur-md active:scale-95 md:bottom-6 md:right-6"
+          className="border-accent fixed bottom-20 right-3 z-30 flex items-center gap-1.5 rounded-full border bg-zinc-900/95 px-3.5 py-2 text-xs font-bold text-white shadow-lg backdrop-blur-md active:scale-95 md:bottom-6 md:right-6"
         >
           <Sparkles className="h-4 w-4 text-amber-400" />
           Coach IA

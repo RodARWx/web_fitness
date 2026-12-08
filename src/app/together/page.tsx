@@ -100,9 +100,9 @@ export default function TogetherCheckInPage() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-md space-y-5 px-4 pb-28 pt-6 md:max-w-3xl lg:max-w-5xl">
+    <div className="mx-auto w-full max-w-md space-y-5 px-4 pb-36 pt-6 md:max-w-3xl md:pb-12 md:pt-24 lg:max-w-5xl">
       <header>
-        <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-pink-400">
+        <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-zinc-300">
           <Users className="h-3.5 w-3.5" />
           Modo Pareja
         </p>
@@ -156,7 +156,7 @@ export default function TogetherCheckInPage() {
           </label>
           <Link
             href="/gyms"
-            className="inline-flex items-center gap-1 text-xs text-blue-400 hover:underline"
+            className="inline-flex items-center gap-1 text-xs text-zinc-200 hover:text-white hover:underline"
           >
             <Plus className="h-3 w-3" />
             Nuevo Gym
@@ -188,6 +188,7 @@ export default function TogetherCheckInPage() {
         <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-400">
           2. Rutina de cada uno
         </label>
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         {users.map((u) => (
           <div
             key={u.id}
@@ -222,6 +223,7 @@ export default function TogetherCheckInPage() {
             </div>
           </div>
         ))}
+        </div>
       </section>
 
       {/* 3. Hora límite */}
@@ -253,7 +255,7 @@ export default function TogetherCheckInPage() {
         type="button"
         disabled={starting || !selectedGymId}
         onClick={handleStartTogether}
-        className="flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-blue-600 to-pink-600 py-4 text-base font-bold text-white shadow-lg active:opacity-90 disabled:opacity-50"
+        className="btn-accent flex w-full items-center justify-center gap-2 rounded-2xl py-4 text-base font-bold shadow-lg active:opacity-90 disabled:opacity-50"
       >
         <Play className="h-5 w-5 fill-current" />
         {starting ? 'Preparando sesiones...' : '¡Comenzar Juntos!'}

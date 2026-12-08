@@ -89,7 +89,7 @@ export default function StatsPage() {
 
   return (
     <div className="min-h-screen" style={{ backgroundColor: theme.bgHex }}>
-      <div className="mx-auto w-full max-w-md space-y-5 px-4 pb-28 pt-6 md:max-w-3xl lg:max-w-5xl">
+      <div className="mx-auto w-full max-w-md space-y-5 px-4 pb-36 pt-6 md:max-w-3xl md:pb-12 md:pt-24 lg:max-w-5xl">
         <header>
           <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-zinc-400">
             <BarChart3 className="h-3.5 w-3.5" />
@@ -99,7 +99,7 @@ export default function StatsPage() {
         </header>
 
         {/* Selector de Perfil */}
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           {users.map((u) => {
             const isSel = u.id === selectedUserId;
             return (
@@ -111,7 +111,7 @@ export default function StatsPage() {
                 className={`rounded-2xl border-2 py-2.5 text-sm font-bold transition ${
                   isSel
                     ? 'bg-zinc-900 text-white'
-                    : 'border-zinc-800 bg-zinc-950 text-zinc-400'
+                    : 'border-zinc-800 bg-zinc-900/50 text-zinc-300'
                 }`}
               >
                 {u.name}
@@ -147,7 +147,7 @@ export default function StatsPage() {
         )}
 
         {/* Selector de Métrica */}
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           {(
             [
               { key: 'strength', label: 'Fuerza (1RM)' },

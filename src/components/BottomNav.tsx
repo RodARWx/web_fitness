@@ -40,8 +40,10 @@ export function BottomNav() {
   ];
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-40 border-t border-zinc-800 bg-zinc-950/95 backdrop-blur-md md:bottom-4 md:left-1/2 md:right-auto md:w-auto md:min-w-[540px] md:-translate-x-1/2 md:rounded-2xl md:border md:shadow-2xl">
-      <div className="mx-auto flex max-w-md items-center justify-around px-1 py-2 md:max-w-none md:px-4">
+    <nav
+      className="fixed bottom-0 left-0 right-0 z-40 border-t border-zinc-800 bg-zinc-900/95 backdrop-blur-md md:bottom-auto md:left-1/2 md:right-auto md:top-3 md:w-auto md:min-w-[540px] md:-translate-x-1/2 md:rounded-2xl md:border md:shadow-2xl"
+    >
+      <div className="mx-auto flex max-w-md items-center justify-around px-1 py-2 md:max-w-none md:px-4 md:py-1.5">
         {items.map((item) => {
           const Icon = item.icon;
           return (

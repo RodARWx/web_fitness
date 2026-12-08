@@ -111,7 +111,7 @@ export default function RoutinesPage() {
 
   return (
     <div className="min-h-screen" style={{ backgroundColor: theme.bgHex }}>
-      <div className="mx-auto w-full max-w-md space-y-5 px-4 pb-28 pt-6 md:max-w-3xl lg:max-w-5xl">
+      <div className="mx-auto w-full max-w-md space-y-5 px-4 pb-36 pt-6 md:max-w-3xl md:pb-12 md:pt-24 lg:max-w-5xl">
         <header className="flex items-center justify-between">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
@@ -123,7 +123,7 @@ export default function RoutinesPage() {
             <button
               type="button"
               onClick={() => setShowBuilder(true)}
-              className={`flex items-center gap-1 rounded-xl px-3.5 py-2 text-xs font-bold ${theme.primaryBtn}`}
+              className="btn-accent flex items-center gap-1 rounded-xl px-3.5 py-2 text-xs font-bold"
             >
               <Plus className="h-4 w-4" />
               Nueva
@@ -201,7 +201,7 @@ export default function RoutinesPage() {
               type="button"
               disabled={generatingSplit}
               onClick={handleGenerateSplit}
-              className={`w-full rounded-xl py-2.5 text-xs font-bold transition ${theme.primaryBtn}`}
+              className="btn-accent w-full rounded-xl py-2.5 text-xs font-bold transition disabled:opacity-50"
             >
               {generatingSplit
                 ? 'Generando rutinas...'
@@ -247,7 +247,7 @@ export default function RoutinesPage() {
           />
         )}
 
-        <div className="space-y-3">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           {routines.map((r) => (
             <section
               key={r.id}
@@ -285,9 +285,9 @@ export default function RoutinesPage() {
                 {r.exercises.map((ex, i) => (
                   <div
                     key={ex.exerciseId + i}
-                    className="flex items-center justify-between rounded-lg bg-zinc-950/60 px-2.5 py-1.5"
+                    className="flex items-center justify-between gap-3 rounded-lg bg-zinc-950/60 px-2.5 py-1.5"
                   >
-                    <div className="flex items-center gap-1.5">
+                    <div className="flex min-w-0 flex-1 items-center gap-1.5">
                       <span
                         className="h-2 w-2 shrink-0 rounded-full"
                         style={{
