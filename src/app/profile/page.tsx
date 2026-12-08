@@ -16,10 +16,14 @@ import { UserAvatar } from '@/components/UserAvatar';
 import { WebPushSetup } from '@/components/WebPushSetup';
 import { TRAINING_GOAL_PRESETS, TrainingGoalType } from '@/domain';
 import {
+  BG_COLOR_SWATCHES,
   COLOR_SWATCHES,
   THEME_PRESETS,
+  applyGlobalBackground,
   getProfileTheme,
   isValidHexColor,
+  parseThemePreset,
+  serializeThemePreset,
 } from '@/lib/theme';
 
 interface ProfileRecord {
@@ -82,6 +86,8 @@ export default function ProfileSetupPage() {
   const [themePreset, setThemePreset] = useState('crimson_black');
   const [accentColor, setAccentColor] = useState('#dc2626');
   const [hexInput, setHexInput] = useState('#dc2626');
+  const [bgColor, setBgColor] = useState('#000000');
+  const [bgHexInput, setBgHexInput] = useState('#000000');
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
   const [photoError, setPhotoError] = useState<string | null>(null);
 
@@ -92,7 +98,11 @@ export default function ProfileSetupPage() {
   const hydrateForm = (p: ProfileRecord) => {
     setName(p.name);
     setTrainingGoal(p.trainingGoal);
-    setThemePreset(p.themePreset || 'crimson_black');
+    const parsed = parseThemePreset(p.themePreset);
+    setThemePreset(parsed.presetId);
+    setBgColor(parsed.bgHex);
+    setBgHexInput(parsed.bgHex);
+    applyGlobalBackground(parsed.bgHex);
     const color = isValidHexColor(p.accentColor) ? p.accentColor : '#dc2626';
     setAccentColor(color);
     setHexInput(color);
@@ -133,16 +143,32 @@ export default function ProfileSetupPage() {
     setSavedMsg(null);
   };
 
-  const handleSelectPreset = (presetId: string, defaultAccent: string) => {
+  const handleSelectPreset = (
+    presetId: string,
+    defaultAccent: string,
+    previewBg: string
+  ) => {
     setThemePreset(presetId);
     setAccentColor(defaultAccent);
     setHexInput(defaultAccent);
+    setBgColor(previewBg);
+    setBgHexInput(previewBg);
+    applyGlobalBackground(previewBg);
   };
 
   const handleHexChange = (val: string) => {
     setHexInput(val);
     if (isValidHexColor(val)) {
       setAccentColor(val.trim().toLowerCase());
+    }
+  };
+
+  const handleBgHexChange = (val: string) => {
+    setBgHexInput(val);
+    if (isValidHexColor(val)) {
+      const normalized = val.trim().toLowerCase();
+      setBgColor(normalized);
+      applyGlobalBackground(normalized);
     }
   };
 
@@ -174,12 +200,13 @@ export default function ProfileSetupPage() {
         body: JSON.stringify({
           name,
           trainingGoal,
-          themePreset,
+          themePreset: serializeThemePreset(themePreset, bgColor),
           accentColor,
           avatarUrl,
         }),
       });
       if (res.ok) {
+        applyGlobalBackground(bgColor);
         setSavedMsg('¡Perfil guardado correctamente!');
         await loadProfiles();
       }
@@ -188,7 +215,10 @@ export default function ProfileSetupPage() {
     }
   };
 
-  const theme = getProfileTheme(themePreset, accentColor);
+  const theme = getProfileTheme(
+    serializeThemePreset(themePreset, bgColor),
+    accentColor
+  );
   const goalInfo = TRAINING_GOAL_PRESETS[trainingGoal];
 
   if (loading) {
@@ -200,7 +230,7 @@ export default function ProfileSetupPage() {
   }
 
   return (
-    <div className={`min-h-screen ${theme.pageBg}`}>
+    <div className="min-h-screen" style={{ backgroundColor: bgColor }}>
       <div className="mx-auto w-full max-w-md space-y-5 px-4 pb-28 pt-6 md:max-w-3xl lg:max-w-5xl">
         <header className="flex flex-wrap items-center justify-between gap-3">
           <div className="min-w-0">
@@ -411,7 +441,11 @@ export default function ProfileSetupPage() {
                         key={preset.id}
                         type="button"
                         onClick={() =>
-                          handleSelectPreset(preset.id, preset.defaultAccent)
+                          handleSelectPreset(
+                            preset.id,
+                            preset.defaultAccent,
+                            preset.previewBg
+                          )
                         }
                         style={{
                           borderColor: active ? preset.defaultAccent : undefined,
@@ -483,6 +517,59 @@ export default function ProfileSetupPage() {
                     onChange={(e) => handleHexChange(e.target.value)}
                     maxLength={7}
                     placeholder="#dc2626"
+                    className="w-28 rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-2 font-mono text-xs text-white focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              {/* Selector libre de color de fondo */}
+              <div className="space-y-2 border-t border-zinc-800/80 pt-3">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-[11px] font-medium text-zinc-400">
+                    Color de fondo de la app
+                  </p>
+                  <span className="font-mono text-[10px] text-zinc-400">
+                    {bgColor.toUpperCase()}
+                  </span>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  {BG_COLOR_SWATCHES.map((swatch) => {
+                    const isSelected =
+                      bgColor.toLowerCase() === swatch.hex.toLowerCase();
+                    return (
+                      <button
+                        key={swatch.hex}
+                        type="button"
+                        title={swatch.label}
+                        onClick={() => handleBgHexChange(swatch.hex)}
+                        aria-label={`Fondo ${swatch.label}`}
+                        className={`h-7 w-7 rounded-lg border-2 transition ${
+                          isSelected
+                            ? 'scale-110 border-white ring-2 ring-blue-500/60'
+                            : 'border-zinc-700 hover:scale-105'
+                        }`}
+                        style={{ backgroundColor: swatch.hex }}
+                      />
+                    );
+                  })}
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2.5 pt-1">
+                  <label className="flex cursor-pointer items-center gap-2 rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-1.5 text-xs text-zinc-300">
+                    <input
+                      type="color"
+                      value={bgColor}
+                      onChange={(e) => handleBgHexChange(e.target.value)}
+                      className="h-6 w-6 cursor-pointer rounded border-0 bg-transparent p-0"
+                    />
+                    <span>Elegir fondo</span>
+                  </label>
+                  <input
+                    type="text"
+                    value={bgHexInput}
+                    onChange={(e) => handleBgHexChange(e.target.value)}
+                    maxLength={7}
+                    placeholder="#09090b"
                     className="w-28 rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-2 font-mono text-xs text-white focus:outline-none"
                   />
                 </div>

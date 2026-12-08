@@ -261,7 +261,7 @@ export default function ActiveWorkoutPage() {
   const isCompleted = workout.status === 'COMPLETED';
 
   return (
-    <div className={`min-h-screen ${theme.pageBg}`}>
+    <div className="min-h-screen" style={{ backgroundColor: theme.bgHex }}>
     <div className="mx-auto w-full max-w-md px-4 pb-36 pt-5 md:max-w-3xl lg:max-w-4xl">
       <header className="mb-5 flex items-center justify-between gap-2">
         <button

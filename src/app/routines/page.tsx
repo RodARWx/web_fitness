@@ -110,7 +110,7 @@ export default function RoutinesPage() {
   };
 
   return (
-    <div className={`min-h-screen ${theme.pageBg}`}>
+    <div className="min-h-screen" style={{ backgroundColor: theme.bgHex }}>
       <div className="mx-auto w-full max-w-md space-y-5 px-4 pb-28 pt-6 md:max-w-3xl lg:max-w-5xl">
         <header className="flex items-center justify-between">
           <div>

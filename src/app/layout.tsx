@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { AiCoachDrawer } from '@/components/AiCoachDrawer';
 import { OfflineSyncManager } from '@/components/OfflineSyncManager';
+import { ThemeSync } from '@/components/ThemeSync';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -30,7 +31,11 @@ export default function RootLayout({
 }) {
   return (
     <html lang="es" className="dark">
-      <body className="min-h-screen bg-zinc-950 text-zinc-100 antialiased">
+      <body
+        className="min-h-screen text-zinc-100 antialiased"
+        style={{ backgroundColor: 'var(--app-bg, #09090b)' }}
+      >
+        <ThemeSync />
         <OfflineSyncManager />
         {children}
         <AiCoachDrawer />

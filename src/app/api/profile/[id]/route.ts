@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { TrainingGoal } from '@prisma/client';
 import { hashPin } from '@/lib/auth';
-import { isValidHexColor, THEME_PRESETS } from '@/lib/theme';
+import { isValidHexColor, parseThemePreset, THEME_PRESETS } from '@/lib/theme';
 import { prisma } from '@/lib/prisma';
 
 export async function PATCH(
@@ -40,7 +40,8 @@ export async function PATCH(
     if (body.themePreset) {
       data.themePreset = body.themePreset;
       if (!body.accentColor) {
-        const preset = THEME_PRESETS.find((t) => t.id === body.themePreset);
+        const { presetId } = parseThemePreset(body.themePreset);
+        const preset = THEME_PRESETS.find((t) => t.id === presetId);
         if (preset) data.accentColor = preset.defaultAccent;
       }
     }

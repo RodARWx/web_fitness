@@ -88,8 +88,36 @@ export const COLOR_SWATCHES = [
   '#f4f4f5', // Blanco
 ];
 
+export const BG_COLOR_SWATCHES = [
+  { hex: '#000000', label: 'Negro Puro' },
+  { hex: '#09090b', label: 'Carbón' },
+  { hex: '#18181b', label: 'Grafito' },
+  { hex: '#0b1120', label: 'Azul Medianoche' },
+  { hex: '#140b24', label: 'Púrpura Oscuro' },
+  { hex: '#071a12', label: 'Bosque Oscuro' },
+  { hex: '#1f090d', label: 'Vino Oscuro' },
+  { hex: '#1c1917', label: 'Café Oscuro' },
+  { hex: '#f4f4f5', label: 'Gris Claro' },
+  { hex: '#fce7f3', label: 'Rosa Suave' },
+  { hex: '#e0f2fe', label: 'Cielo Claro' },
+  { hex: '#fef3c7', label: 'Crema Cálido' },
+];
+
 export function isValidHexColor(hex?: string | null): hex is string {
   return typeof hex === 'string' && /^#[0-9a-fA-F]{6}$/.test(hex.trim());
+}
+
+export function getRelativeLuminance(hex: string): number {
+  if (!isValidHexColor(hex)) return 0;
+  const clean = hex.replace('#', '');
+  const r = parseInt(clean.slice(0, 2), 16) / 255;
+  const g = parseInt(clean.slice(2, 4), 16) / 255;
+  const b = parseInt(clean.slice(4, 6), 16) / 255;
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+export function isLightColor(hex: string): boolean {
+  return getRelativeLuminance(hex) > 0.5;
 }
 
 /**
@@ -97,16 +125,57 @@ export function isValidHexColor(hex?: string | null): hex is string {
  */
 export function getContrastTextColor(hex: string): string {
   if (!isValidHexColor(hex)) return '#ffffff';
-  const clean = hex.replace('#', '');
-  const r = parseInt(clean.slice(0, 2), 16) / 255;
-  const g = parseInt(clean.slice(2, 4), 16) / 255;
-  const b = parseInt(clean.slice(4, 6), 16) / 255;
-  const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
-  return lum > 0.56 ? '#09090b' : '#ffffff';
+  return getRelativeLuminance(hex) > 0.56 ? '#09090b' : '#ffffff';
+}
+
+/**
+ * Extrae presetId y color de fondo personalizado desde `themePreset`
+ * (formato soportado: "presetId" o "presetId|#rrggbb").
+ */
+export function parseThemePreset(themePreset?: string | null): {
+  presetId: ThemePresetId;
+  bgHex: string;
+} {
+  const [rawId, rawBg] = (themePreset ?? '').split('|');
+  const presetMeta =
+    THEME_PRESETS.find((t) => t.id === rawId) ?? THEME_PRESETS[0];
+  const bgHex = isValidHexColor(rawBg)
+    ? rawBg.trim().toLowerCase()
+    : presetMeta.previewBg;
+  return { presetId: presetMeta.id, bgHex };
+}
+
+export function serializeThemePreset(
+  presetId: ThemePresetId | string,
+  bgHex?: string | null
+): string {
+  const meta =
+    THEME_PRESETS.find((t) => t.id === presetId) ?? THEME_PRESETS[0];
+  if (isValidHexColor(bgHex)) {
+    return `${meta.id}|${bgHex.trim().toLowerCase()}`;
+  }
+  return meta.id;
+}
+
+export function applyGlobalBackground(bgHex: string) {
+  if (typeof document === 'undefined' || !isValidHexColor(bgHex)) return;
+  const normalized = bgHex.trim().toLowerCase();
+  const mode = isLightColor(normalized) ? 'light' : 'dark';
+  document.documentElement.style.setProperty('--app-bg', normalized);
+  document.documentElement.style.backgroundColor = normalized;
+  document.body.style.backgroundColor = normalized;
+  document.documentElement.setAttribute('data-theme-mode', mode);
+  try {
+    localStorage.setItem('duofit_bg_hex', normalized);
+  } catch {
+    // ignore storage errors
+  }
 }
 
 export interface ProfileTheme {
   preset: ThemePresetId;
+  bgHex: string;
+  isLightBg: boolean;
   accentHex: string;
   accentTextHex: string;
   accentSoftBg: string;
@@ -124,8 +193,9 @@ export function getProfileTheme(
   themePreset?: string | null,
   customAccentColor?: string | null
 ): ProfileTheme {
+  const { presetId, bgHex } = parseThemePreset(themePreset);
   const presetMeta =
-    THEME_PRESETS.find((t) => t.id === themePreset) ?? THEME_PRESETS[0];
+    THEME_PRESETS.find((t) => t.id === presetId) ?? THEME_PRESETS[0];
 
   const accentHex = isValidHexColor(customAccentColor)
     ? customAccentColor.trim().toLowerCase()
@@ -135,6 +205,8 @@ export function getProfileTheme(
 
   return {
     preset: presetMeta.id,
+    bgHex,
+    isLightBg: isLightColor(bgHex),
     accentHex,
     accentTextHex,
     accentSoftBg: `${accentHex}24`,

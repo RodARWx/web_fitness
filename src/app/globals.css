@@ -5,9 +5,46 @@
 @layer base {
   html,
   body {
-    background-color: #09090b;
+    background-color: var(--app-bg, #09090b);
     color: #fafafa;
     overflow-x: hidden;
     -webkit-tap-highlight-color: transparent;
   }
+}
+
+/* Adaptación automática cuando el usuario elige un fondo claro/pastel */
+html[data-theme-mode='light'] body {
+  color: #18181b;
+}
+
+html[data-theme-mode='light'] .text-white {
+  color: #18181b !important;
+}
+
+html[data-theme-mode='light'] .text-zinc-100,
+html[data-theme-mode='light'] .text-zinc-200,
+html[data-theme-mode='light'] .text-zinc-300 {
+  color: #27272a !important;
+}
+
+html[data-theme-mode='light'] .text-zinc-400,
+html[data-theme-mode='light'] .text-zinc-500 {
+  color: #52525b !important;
+}
+
+html[data-theme-mode='light'] .bg-zinc-950,
+html[data-theme-mode='light'] .bg-zinc-950\/95,
+html[data-theme-mode='light'] .bg-zinc-950\/80,
+html[data-theme-mode='light'] .bg-zinc-950\/70,
+html[data-theme-mode='light'] .bg-zinc-900,
+html[data-theme-mode='light'] .bg-zinc-900\/80,
+html[data-theme-mode='light'] .bg-zinc-900\/60,
+html[data-theme-mode='light'] .bg-zinc-900\/50,
+html[data-theme-mode='light'] .bg-zinc-900\/40 {
+  background-color: rgba(255, 255, 255, 0.85) !important;
+}
+
+html[data-theme-mode='light'] .border-zinc-800,
+html[data-theme-mode='light'] .border-zinc-700 {
+  border-color: rgba(24, 24, 27, 0.14) !important;
 }
