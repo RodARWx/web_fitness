@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.vercel.web_fitness_gamma.twa",
+      "sha256_cert_fingerprints": [
+        "CB:2F:C0:11:35:1A:2C:07:04:2A:29:87:EE:B9:83:C8:82:2C:F4:12:BA:95:49:C1:37:F6:68:C0:E9:03:4E:B2"
+      ]
+    }
+  }
+]
