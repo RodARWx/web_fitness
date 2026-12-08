@@ -1,0 +1,439 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+// ==========================================
+// ENUMS
+// ==========================================
+
+enum MuscleGroup {
+  CHEST
+  BACK
+  QUADS
+  HAMSTRINGS
+  GLUTES
+  SHOULDERS
+  BICEPS
+  TRICEPS
+  CALVES
+  CORE
+}
+
+enum WorkoutStatus {
+  IN_PROGRESS
+  COMPLETED
+  ABANDONED
+}
+
+enum AchievementCategory {
+  INDIVIDUAL_STREAK
+  WARMUP_DISCIPLINE
+  COUPLE_STREAK
+  PERFORMANCE_PR
+}
+
+enum TrainingGoal {
+  STRENGTH
+  HYPERTROPHY
+  MAINTENANCE
+  FAT_LOSS
+}
+
+enum TrainingSplit {
+  UPPER_LOWER
+  PPL
+  FULL_BODY
+  GLUTE_FOCUS
+  CUSTOM
+}
+
+// ==========================================
+// USUARIOS (PERFILES DE PAREJA)
+// ==========================================
+
+model User {
+  id             String       @id @default(cuid())
+  name           String
+  slug           String       @unique // Ej. "rod", "domenica" para selector rápido
+  pinHash        String       // PIN de 4 dígitos hasheado para cambio rápido de perfil
+  email          String?
+  whatsappPhone  String?      // Ej. "593991234567" con código de país
+  notifyEmail    Boolean      @default(true)
+  notifyWhatsapp Boolean      @default(true)
+  trainingGoal   TrainingGoal  @default(HYPERTROPHY)
+  trainingSplit  TrainingSplit @default(UPPER_LOWER)
+  themePreset    String        @default("crimson_black") // "crimson_black" | "pastel_pink"
+  onboarded      Boolean       @default(false)
+  heightCm       Float?        // Estatura en cm
+  avatarUrl      String?
+  accentColor    String       @default("#dc2626") // Rojo Rodrigo / Rosado Pastel Domenica
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  routines      Routine[]
+  baselines     UserExerciseBaseline[]
+  workoutLogs   WorkoutLog[]
+  achievements  UserAchievement[]
+  scheduleSlots WeeklyScheduleSlot[]
+  pushSubscriptions PushSubscription[]
+  sentNotifications     PartnerNotification[] @relation("NotificationSender")
+  receivedNotifications PartnerNotification[] @relation("NotificationRecipient")
+  bodyMeasurements      BodyMeasurement[]
+
+  @@map("users")
+}
+
+// ==========================================
+// GIMNASIOS Y EQUIPAMIENTO
+// ==========================================
+
+model Gym {
+  id        String   @id @default(cuid())
+  name      String
+  address   String?
+  notes     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  equipment     GymEquipment[]
+  workoutLogs   WorkoutLog[]
+  scheduleSlots WeeklyScheduleSlot[]
+
+  @@map("gyms")
+}
+
+model Equipment {
+  id       String  @id @default(cuid())
+  name     String  @unique // Ej. "Barra Olímpica", "Prensa 45°", "Polea Dual"
+  slug     String  @unique
+  category String? // Ej. "FREE_WEIGHT", "MACHINE", "CABLE", "BENCH_RACK"
+
+  gyms      GymEquipment[]
+  exercises ExerciseEquipment[]
+
+  @@map("equipment")
+}
+
+model GymEquipment {
+  id            String   @id @default(cuid())
+  gymId         String
+  equipmentId   String
+  isOperational Boolean  @default(true)
+  notes         String?
+  updatedAt     DateTime @updatedAt
+
+  gym       Gym       @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  equipment Equipment @relation(fields: [equipmentId], references: [id], onDelete: Cascade)
+
+  @@unique([gymId, equipmentId])
+  @@index([gymId, isOperational])
+  @@map("gym_equipment")
+}
+
+// ==========================================
+// CATÁLOGO DE EJERCICIOS Y SUSTITUCIONES
+// ==========================================
+
+model Exercise {
+  id                String       @id @default(cuid())
+  name              String       @unique
+  slug              String       @unique
+  muscleGroup       MuscleGroup
+  antagonistGroup   MuscleGroup? // Útil para biseries antagónicas en Tier 3
+  tier              Int          // 1 = Compuesto Pesado, 2 = Multiarticular, 3 = Aislamiento
+  mediaUrl          String?      // URL de GIF o video ligero de técnica
+  biomechanicsNotes String[]     // 2-3 cues técnicos clave para modo solo
+  requiresWarmup    Boolean      @default(false)
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+
+  requiredEquipment ExerciseEquipment[]
+  substitutionsFrom ExerciseSubstitution[] @relation("SourceExercise")
+  substitutionsTo   ExerciseSubstitution[] @relation("SubstituteExercise")
+  routineExercises  RoutineExercise[]
+  baselines         UserExerciseBaseline[]
+  workoutExercises  WorkoutExercise[]      @relation("PerformedExercise")
+  substitutedInLogs WorkoutExercise[]      @relation("OriginalExercise")
+
+  @@index([muscleGroup, tier])
+  @@map("exercises")
+}
+
+model ExerciseEquipment {
+  id          String @id @default(cuid())
+  exerciseId  String
+  equipmentId String
+
+  exercise  Exercise  @relation(fields: [exerciseId], references: [id], onDelete: Cascade)
+  equipment Equipment @relation(fields: [equipmentId], references: [id], onDelete: Cascade)
+
+  @@unique([exerciseId, equipmentId])
+  @@map("exercise_equipment")
+}
+
+model ExerciseSubstitution {
+  id                   String @id @default(cuid())
+  sourceExerciseId     String
+  substituteExerciseId String
+  priority             Int    // 1 = mayor prioridad de reemplazo
+
+  sourceExercise     Exercise @relation("SourceExercise", fields: [sourceExerciseId], references: [id], onDelete: Cascade)
+  substituteExercise Exercise @relation("SubstituteExercise", fields: [substituteExerciseId], references: [id], onDelete: Cascade)
+
+  @@unique([sourceExerciseId, substituteExerciseId])
+  @@index([sourceExerciseId, priority])
+  @@map("exercise_substitutions")
+}
+
+// ==========================================
+// RUTINAS BASE FIJAS Y BASELINES
+// ==========================================
+
+model Routine {
+  id          String   @id @default(cuid())
+  userId      String
+  name        String   // Ej. "Torso A - Fuerza", "Pierna B - Hip Thrust"
+  description String?
+  dayOrder    Int      @default(1)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user        User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  exercises   RoutineExercise[]
+  workoutLogs WorkoutLog[]
+
+  @@index([userId, isActive, dayOrder])
+  @@map("routines")
+}
+
+model RoutineExercise {
+  id             String   @id @default(cuid())
+  routineId      String
+  exerciseId     String
+  orderIndex     Int
+  targetSets     Int
+  targetRepsMin  Int
+  targetRepsMax  Int
+  restSeconds    Int      // Ej. 180s Tier 1, 120s Tier 2, 60-90s Tier 3
+  tierOverride   Int?     // Permite ajustar tier dentro de una rutina específica
+  warmupOverride Boolean? // Permite forzar o desactivar aproximaciones por rutina
+
+  routine  Routine  @relation(fields: [routineId], references: [id], onDelete: Cascade)
+  exercise Exercise @relation(fields: [exerciseId], references: [id], onDelete: Restrict)
+
+  @@index([routineId, orderIndex])
+  @@map("routine_exercises")
+}
+
+model UserExerciseBaseline {
+  id                String   @id @default(cuid())
+  userId            String
+  exerciseId        String
+  estimated1rm      Float    // Base para calcular series de aproximación e intensidad relativa
+  bestCalculated1rm Float    @default(0) // Máximo histórico (Epley) para detectar PRs
+  lastWeight        Float?
+  lastReps          Int?
+  updatedAt         DateTime @updatedAt
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  exercise Exercise @relation(fields: [exerciseId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, exerciseId])
+  @@map("user_exercise_baselines")
+}
+
+// ==========================================
+// SESIONES DE ENTRENAMIENTO Y SERIES
+// ==========================================
+
+model WorkoutLog {
+  id                       String        @id @default(cuid())
+  userId                   String
+  routineId                String?
+  gymId                    String
+  status                   WorkoutStatus @default(IN_PROGRESS)
+  availableMinutes         Int?          // Minutos efectivos tras restar 5 min de movilidad
+  estimatedDurationMinutes Int?
+  startedAt                DateTime      @default(now())
+  completedAt              DateTime?
+
+  // Desglose de puntuación relativa para competencia justa
+  sessionScore     Float   @default(0)
+  consistencyScore Float   @default(0)
+  intensityScore   Float   @default(0)
+  prBonusScore     Float   @default(0)
+  warmupCompliance Boolean @default(false)
+  prCount          Int     @default(0)
+  notes            String?
+
+  user         User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  routine      Routine?          @relation(fields: [routineId], references: [id], onDelete: SetNull)
+  gym          Gym               @relation(fields: [gymId], references: [id], onDelete: Restrict)
+  exercises    WorkoutExercise[]
+  achievements UserAchievement[]
+
+  @@index([userId, startedAt])
+  @@index([status])
+  @@map("workout_logs")
+}
+
+model WorkoutExercise {
+  id                 String  @id @default(cuid())
+  workoutLogId       String
+  exerciseId         String  // Ejercicio realmente ejecutado (original o sustituto)
+  originalExerciseId String? // Si fue sustituido por equipo faltante o "Alternativa rápida"
+  orderIndex         Int
+  tier               Int
+  plannedSets        Int
+  plannedRestSeconds Int
+  supersetGroup      Int?    // Mismo número agrupa ejercicios en biserie antagónica (Tier 3)
+  wasTimeAdjusted    Boolean @default(false)
+
+  workoutLog       WorkoutLog   @relation(fields: [workoutLogId], references: [id], onDelete: Cascade)
+  exercise         Exercise     @relation("PerformedExercise", fields: [exerciseId], references: [id], onDelete: Restrict)
+  originalExercise Exercise?    @relation("OriginalExercise", fields: [originalExerciseId], references: [id], onDelete: SetNull)
+  sets             WorkoutSet[]
+
+  @@index([workoutLogId, orderIndex])
+  @@map("workout_exercises")
+}
+
+model WorkoutSet {
+  id                String    @id @default(cuid())
+  workoutExerciseId String
+  setNumber         Int
+  isWarmup          Boolean   @default(false)
+  targetWeight      Float?
+  targetReps        Int?
+  actualWeight      Float?
+  actualReps        Int?
+  rpe               Float?    // Escala 1-10 (admite medios puntos ej. 8.5)
+  calculated1rm     Float?    // Fórmula de Epley: weight * (1 + reps / 30)
+  isPr              Boolean   @default(false)
+  completed         Boolean   @default(false)
+  completedAt       DateTime?
+
+  workoutExercise WorkoutExercise @relation(fields: [workoutExerciseId], references: [id], onDelete: Cascade)
+
+  @@index([workoutExerciseId, setNumber])
+  @@map("workout_sets")
+}
+
+// ==========================================
+// LOGROS Y MEDALLAS
+// ==========================================
+
+model Achievement {
+  id          String              @id @default(cuid())
+  code        String              @unique // Ej. "WARMUP_STREAK_5", "COUPLE_SYNC_3"
+  name        String
+  description String
+  icon        String
+  category    AchievementCategory
+  threshold   Int                 @default(1)
+
+  users UserAchievement[]
+
+  @@map("achievements")
+}
+
+model UserAchievement {
+  id            String   @id @default(cuid())
+  userId        String
+  achievementId String
+  workoutLogId  String?
+  unlockedAt    DateTime @default(now())
+
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  achievement Achievement @relation(fields: [achievementId], references: [id], onDelete: Cascade)
+  workoutLog  WorkoutLog? @relation(fields: [workoutLogId], references: [id], onDelete: SetNull)
+
+  @@unique([userId, achievementId])
+  @@index([userId, unlockedAt])
+  @@map("user_achievements")
+}
+
+// ==========================================
+// AGENDA SEMANAL DE PAREJA
+// ==========================================
+
+model WeeklyScheduleSlot {
+  id             String   @id @default(cuid())
+  userId         String
+  dayOfWeek      Int      // 1 = Lunes ... 7 = Domingo
+  startTime      String   // Formato "HH:MM" ej. "18:00"
+  endTime        String   // Formato "HH:MM" ej. "19:30"
+  preferredGymId String?
+  notes          String?
+  createdAt      DateTime @default(now())
+
+  user         User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  preferredGym Gym? @relation(fields: [preferredGymId], references: [id], onDelete: SetNull)
+
+  @@index([userId, dayOfWeek])
+  @@map("weekly_schedule_slots")
+}
+
+// ==========================================
+// NOTIFICACIONES WEB PUSH E INBOX
+// ==========================================
+
+model PushSubscription {
+  id        String   @id @default(cuid())
+  userId    String
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("push_subscriptions")
+}
+
+model PartnerNotification {
+  id          String   @id @default(cuid())
+  senderId    String
+  recipientId String
+  title       String
+  body        String
+  read        Boolean  @default(false)
+  createdAt   DateTime @default(now())
+
+  sender    User @relation("NotificationSender", fields: [senderId], references: [id], onDelete: Cascade)
+  recipient User @relation("NotificationRecipient", fields: [recipientId], references: [id], onDelete: Cascade)
+
+  @@index([recipientId, read, createdAt])
+  @@map("partner_notifications")
+}
+
+// ==========================================
+// PESOS Y MEDIDAS CORPORALES
+// ==========================================
+
+model BodyMeasurement {
+  id         String   @id @default(cuid())
+  userId     String
+  recordedAt DateTime @default(now())
+  weightKg   Float
+  bodyFatPct Float?
+  waistCm    Float?
+  hipCm      Float?
+  chestCm    Float?
+  armCm      Float?
+  thighCm    Float?
+  notes      String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, recordedAt])
+  @@map("body_measurements")
+}

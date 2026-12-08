@@ -1,0 +1,221 @@
+'use client';
+
+import { useCallback, useEffect, useState } from 'react';
+import { MapPin, Plus, Wrench, CheckCircle2, Pencil, Trash2 } from 'lucide-react';
+import { BottomNav } from '@/components/BottomNav';
+import { DeleteGymModal } from '@/components/DeleteGymModal';
+import {
+  EditableGymData,
+  EquipmentCatalogOption,
+  NewGymWizard,
+} from '@/components/NewGymWizard';
+
+interface GymEquipmentItem {
+  id: string;
+  equipmentId: string;
+  isOperational: boolean;
+  equipment: { id: string; name: string };
+}
+
+interface GymItem {
+  id: string;
+  name: string;
+  address: string | null;
+  notes: string | null;
+  equipment: GymEquipmentItem[];
+}
+
+export default function GymsPage() {
+  const [gyms, setGyms] = useState<GymItem[]>([]);
+  const [catalog, setCatalog] = useState<EquipmentCatalogOption[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [showWizard, setShowWizard] = useState(false);
+  const [editingGym, setEditingGym] = useState<EditableGymData | null>(null);
+  const [deletingGym, setDeletingGym] = useState<{
+    id: string;
+    name: string;
+  } | null>(null);
+
+  const loadGyms = useCallback(async () => {
+    setLoading(true);
+    try {
+      const res = await fetch('/api/gyms', { cache: 'no-store' });
+      const data = await res.json();
+      setGyms(data.gyms ?? []);
+      setCatalog(data.equipmentCatalog ?? []);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadGyms();
+  }, [loadGyms]);
+
+  const toggleOperational = async (
+    gymId: string,
+    equipmentId: string,
+    current: boolean
+  ) => {
+    await fetch(`/api/gyms/${gymId}/equipment`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ equipmentId, isOperational: !current }),
+    });
+    void loadGyms();
+  };
+
+  const openEdit = (gym: GymItem) => {
+    setShowWizard(false);
+    setEditingGym({
+      id: gym.id,
+      name: gym.name,
+      address: gym.address,
+      notes: gym.notes,
+      equipmentIds: gym.equipment.map((e) => e.equipmentId),
+    });
+  };
+
+  return (
+    <div className="mx-auto max-w-md space-y-5 px-4 pb-24 pt-6">
+      <header className="flex items-center justify-between">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
+            Inventario Multi-Gimnasio
+          </p>
+          <h1 className="text-2xl font-bold text-white">Nuestros Gyms</h1>
+        </div>
+        {!showWizard && !editingGym && (
+          <button
+            type="button"
+            onClick={() => setShowWizard(true)}
+            className="flex items-center gap-1.5 rounded-xl bg-blue-600 px-3.5 py-2 text-xs font-bold text-white active:bg-blue-500"
+          >
+            <Plus className="h-4 w-4" />
+            Nuevo Gym
+          </button>
+        )}
+      </header>
+
+      {(showWizard || editingGym) && (
+        <NewGymWizard
+          key={editingGym?.id ?? 'new'}
+          equipmentCatalog={catalog}
+          initialGym={editingGym}
+          onCancel={() => {
+            setShowWizard(false);
+            setEditingGym(null);
+          }}
+          onCreated={() => {
+            setShowWizard(false);
+            setEditingGym(null);
+            void loadGyms();
+          }}
+        />
+      )}
+
+      {loading ? (
+        <p className="py-10 text-center text-sm text-zinc-400">
+          Cargando gimnasios...
+        </p>
+      ) : (
+        <div className="space-y-4">
+          {gyms.map((gym) => {
+            const operationalCount = gym.equipment.filter(
+              (e) => e.isOperational
+            ).length;
+            return (
+              <section
+                key={gym.id}
+                className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-4 space-y-3"
+              >
+                <div>
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <h2 className="text-base font-bold text-white">
+                        {gym.name}
+                      </h2>
+                      <span className="mt-0.5 inline-block rounded-full bg-zinc-800 px-2 py-0.5 text-[10px] font-medium text-zinc-300">
+                        {operationalCount}/{gym.equipment.length} operativos
+                      </span>
+                    </div>
+
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => openEdit(gym)}
+                        className="rounded-lg border border-zinc-700 bg-zinc-800 p-2 text-zinc-300 hover:text-white"
+                        title="Editar gimnasio"
+                      >
+                        <Pencil className="h-3.5 w-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setDeletingGym({ id: gym.id, name: gym.name })
+                        }
+                        className="rounded-lg border border-red-500/30 bg-red-950/30 p-2 text-red-400 hover:bg-red-950/60"
+                        title="Eliminar gimnasio"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                  {gym.address && (
+                    <p className="mt-1.5 flex items-center gap-1 text-xs text-zinc-400">
+                      <MapPin className="h-3 w-3" />
+                      {gym.address}
+                    </p>
+                  )}
+                  {gym.notes && (
+                    <p className="mt-1 text-xs text-zinc-500">{gym.notes}</p>
+                  )}
+                </div>
+
+                <div className="flex flex-wrap gap-1.5 pt-1">
+                  {gym.equipment.map((ge) => (
+                    <button
+                      key={ge.id}
+                      type="button"
+                      onClick={() =>
+                        toggleOperational(
+                          gym.id,
+                          ge.equipmentId,
+                          ge.isOperational
+                        )
+                      }
+                      className={`inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-[11px] transition ${
+                        ge.isOperational
+                          ? 'border-emerald-500/30 bg-emerald-950/25 text-emerald-200'
+                          : 'border-amber-500/40 bg-amber-950/30 text-amber-300 line-through'
+                      }`}
+                      title="Toca para marcar operativo o en mantenimiento"
+                    >
+                      {ge.isOperational ? (
+                        <CheckCircle2 className="h-3 w-3 text-emerald-400" />
+                      ) : (
+                        <Wrench className="h-3 w-3 text-amber-400" />
+                      )}
+                      {ge.equipment.name}
+                    </button>
+                  ))}
+                </div>
+              </section>
+            );
+          })}
+        </div>
+      )}
+
+      <DeleteGymModal
+        gym={deletingGym}
+        onClose={() => setDeletingGym(null)}
+        onDeleted={() => {
+          setDeletingGym(null);
+          void loadGyms();
+        }}
+      />
+
+      <BottomNav />
+    </div>
+  );
+}
