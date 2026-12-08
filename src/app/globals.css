@@ -24,7 +24,7 @@
 /* Botones y acentos adaptados al perfil activo */
 .btn-accent {
   background-color: var(--app-accent, #3b82f6);
-  color: var(--app-accent-text, #ffffff);
+  color: var(--app-accent-text, #ffffff) !important;
 }
 
 .btn-accent:hover {
@@ -42,6 +42,7 @@
 /* Las tarjetas estándar heredan el color de tarjeta personalizado */
 .bg-zinc-900\/95,
 .bg-zinc-900\/80,
+.bg-zinc-900\/70,
 .bg-zinc-900\/60,
 .bg-zinc-900\/50,
 .bg-zinc-900\/40,
@@ -59,7 +60,9 @@ html[data-theme-mode='dark'] .text-zinc-500 {
   color: rgba(255, 255, 255, 0.65);
 }
 
-/* Adaptación automática cuando el fondo de página es claro */
+/* =========================================================
+   MODO CLARO: Superficies, Inputs, Textos y Badges legibles
+   ========================================================= */
 html[data-theme-mode='light'] body {
   color: #18181b;
 }
@@ -69,44 +72,92 @@ html[data-theme-mode='light'] .border-zinc-700 {
   border-color: rgba(24, 24, 27, 0.16) !important;
 }
 
-/* Adaptación automática cuando las tarjetas son claras */
-html[data-card-mode='light'] .bg-zinc-900\/95,
-html[data-card-mode='light'] .bg-zinc-900\/80,
-html[data-card-mode='light'] .bg-zinc-900\/60,
-html[data-card-mode='light'] .bg-zinc-900\/50,
-html[data-card-mode='light'] .bg-zinc-900\/40,
-html[data-card-mode='light'] .bg-zinc-900\/30,
-html[data-card-mode='light'] .bg-zinc-900 {
+/* Superficies secundarias dentro de páginas y tarjetas en modo claro */
+html[data-theme-mode='light'] .bg-zinc-950,
+html[data-theme-mode='light'] .bg-zinc-950\/95,
+html[data-theme-mode='light'] .bg-zinc-950\/80,
+html[data-theme-mode='light'] .bg-zinc-950\/70,
+html[data-theme-mode='light'] .bg-zinc-950\/60,
+html[data-theme-mode='light'] .bg-zinc-950\/50,
+html[data-theme-mode='light'] .bg-zinc-950\/40,
+html[data-card-mode='light'] .bg-zinc-950,
+html[data-card-mode='light'] .bg-zinc-950\/95,
+html[data-card-mode='light'] .bg-zinc-950\/80,
+html[data-card-mode='light'] .bg-zinc-950\/70,
+html[data-card-mode='light'] .bg-zinc-950\/60,
+html[data-card-mode='light'] .bg-zinc-950\/50,
+html[data-card-mode='light'] .bg-zinc-950\/40 {
+  background-color: rgba(244, 244, 245, 0.92) !important;
   color: #18181b;
 }
 
-html[data-card-mode='light'] .bg-zinc-900\/95 .text-white,
-html[data-card-mode='light'] .bg-zinc-900\/80 .text-white,
-html[data-card-mode='light'] .bg-zinc-900\/60 .text-white,
-html[data-card-mode='light'] .bg-zinc-900\/50 .text-white,
-html[data-card-mode='light'] .bg-zinc-900\/40 .text-white,
-html[data-card-mode='light'] .bg-zinc-900\/30 .text-white,
-html[data-card-mode='light'] .bg-zinc-900 .text-white,
-html[data-theme-mode='light'] h1.text-white,
-html[data-theme-mode='light'] h2.text-white {
+html[data-theme-mode='light'] .bg-zinc-800,
+html[data-card-mode='light'] .bg-zinc-800 {
+  background-color: #e4e4e7 !important;
   color: #18181b !important;
 }
 
-html[data-card-mode='light'] .bg-zinc-900\/80 .text-zinc-200,
-html[data-card-mode='light'] .bg-zinc-900\/60 .text-zinc-200,
-html[data-card-mode='light'] .bg-zinc-900\/50 .text-zinc-200,
-html[data-card-mode='light'] .bg-zinc-900\/80 .text-zinc-300,
-html[data-card-mode='light'] .bg-zinc-900\/60 .text-zinc-300,
-html[data-card-mode='light'] .bg-zinc-900\/50 .text-zinc-300 {
+html[data-theme-mode='light'] input:not([type='color']),
+html[data-theme-mode='light'] select,
+html[data-theme-mode='light'] textarea,
+html[data-card-mode='light'] input:not([type='color']),
+html[data-card-mode='light'] select,
+html[data-card-mode='light'] textarea {
+  background-color: #ffffff !important;
+  color: #18181b !important;
+  color-scheme: light;
+}
+
+/* Badges y alertas en modo claro */
+html[data-theme-mode='light'] .bg-emerald-950\/25,
+html[data-theme-mode='light'] .bg-emerald-950\/20,
+html[data-theme-mode='light'] .bg-emerald-950\/15,
+html[data-card-mode='light'] .bg-emerald-950\/25,
+html[data-card-mode='light'] .bg-emerald-950\/20,
+html[data-card-mode='light'] .bg-emerald-950\/15 {
+  background-color: rgba(16, 185, 129, 0.14) !important;
+}
+
+html[data-theme-mode='light'] .text-emerald-300,
+html[data-theme-mode='light'] .text-emerald-400,
+html[data-card-mode='light'] .text-emerald-300,
+html[data-card-mode='light'] .text-emerald-400 {
+  color: #047857 !important;
+}
+
+html[data-theme-mode='light'] .bg-amber-950\/20,
+html[data-card-mode='light'] .bg-amber-950\/20 {
+  background-color: rgba(245, 158, 11, 0.14) !important;
+}
+
+html[data-theme-mode='light'] .text-amber-100,
+html[data-card-mode='light'] .text-amber-100 {
+  color: #78350f !important;
+}
+
+html[data-theme-mode='light'] .text-red-400,
+html[data-card-mode='light'] .text-red-400 {
+  color: #b91c1c !important;
+}
+
+/* Textos claros sobre fondo de página claro o tarjeta clara */
+html[data-theme-mode='light'] .text-white:not(.bg-emerald-600):not(.btn-accent),
+html[data-card-mode='light'] .text-white:not(.bg-emerald-600):not(.btn-accent) {
+  color: #18181b !important;
+}
+
+html[data-theme-mode='light'] .text-zinc-100,
+html[data-theme-mode='light'] .text-zinc-200,
+html[data-theme-mode='light'] .text-zinc-300,
+html[data-card-mode='light'] .text-zinc-100,
+html[data-card-mode='light'] .text-zinc-200,
+html[data-card-mode='light'] .text-zinc-300 {
   color: #27272a !important;
 }
 
-html[data-card-mode='light'] .bg-zinc-900\/95 .text-zinc-400,
-html[data-card-mode='light'] .bg-zinc-900\/80 .text-zinc-400,
-html[data-card-mode='light'] .bg-zinc-900\/60 .text-zinc-400,
-html[data-card-mode='light'] .bg-zinc-900\/50 .text-zinc-400,
-html[data-card-mode='light'] .bg-zinc-900\/30 .text-zinc-400,
-html[data-card-mode='light'] .bg-zinc-900\/40 .text-zinc-500,
-html[data-theme-mode='light'] .text-zinc-400 {
+html[data-theme-mode='light'] .text-zinc-400,
+html[data-theme-mode='light'] .text-zinc-500,
+html[data-card-mode='light'] .text-zinc-400,
+html[data-card-mode='light'] .text-zinc-500 {
   color: #52525b !important;
 }

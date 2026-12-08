@@ -232,7 +232,7 @@ export function DashboardView() {
             borderColor: `${competitors[0]?.accentColor ?? '#3b82f6'}55`,
             background: `linear-gradient(135deg, ${competitors[0]?.accentColor ?? '#3b82f6'}22, var(--app-card, #18181b))`,
           }}
-          className="flex flex-col justify-between rounded-2xl border p-4 transition active:scale-[0.98]"
+          className="bg-zinc-900/60 flex flex-col justify-between rounded-2xl border p-4 transition active:scale-[0.98]"
         >
           <div
             className="flex h-10 w-10 items-center justify-center rounded-xl"
@@ -257,7 +257,7 @@ export function DashboardView() {
             borderColor: `${competitors[1]?.accentColor ?? '#ec4899'}55`,
             background: `linear-gradient(135deg, ${competitors[1]?.accentColor ?? '#ec4899'}22, var(--app-card, #18181b))`,
           }}
-          className="flex flex-col justify-between rounded-2xl border p-4 transition active:scale-[0.98]"
+          className="bg-zinc-900/60 flex flex-col justify-between rounded-2xl border p-4 transition active:scale-[0.98]"
         >
           <div
             className="flex h-10 w-10 items-center justify-center rounded-xl"

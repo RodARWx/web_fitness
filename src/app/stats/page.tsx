@@ -29,12 +29,16 @@ export default function StatsPage() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch('/api/stats', { cache: 'no-store' })
-      .then((r) => r.json())
-      .then((data) => {
-        const list: UserStats[] = data.users ?? [];
+    Promise.all([
+      fetch('/api/stats', { cache: 'no-store' }).then((r) => r.json()),
+      fetch('/api/auth/me', { cache: 'no-store' }).then((r) => r.json()),
+    ])
+      .then(([statsData, authData]) => {
+        const list: UserStats[] = statsData.users ?? [];
         setUsers(list);
-        if (list[0]) setSelectedUserId(list[0].id);
+        const preferred =
+          list.find((u) => u.id === authData?.activeUser?.id) ?? list[0];
+        if (preferred) setSelectedUserId(preferred.id);
       })
       .finally(() => setLoading(false));
   }, []);
@@ -88,7 +92,7 @@ export default function StatsPage() {
   const metricCfg = getMetricConfig();
 
   return (
-    <div className="min-h-screen" style={{ backgroundColor: theme.bgHex }}>
+    <div className="min-h-screen">
       <div className="mx-auto w-full max-w-md space-y-5 px-4 pb-36 pt-6 md:max-w-3xl md:pb-12 md:pt-24 lg:max-w-5xl">
         <header>
           <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-zinc-400">

@@ -50,10 +50,17 @@ export function BottomNav() {
               <Link
                 key={item.href}
                 href={item.href}
-                style={item.active ? { color: 'var(--app-accent, #60a5fa)' } : undefined}
-                className={`flex min-w-0 flex-1 flex-col items-center gap-0.5 px-1.5 py-1 text-[11px] font-medium transition md:px-3 ${
+                style={
                   item.active
-                    ? 'font-bold'
+                    ? {
+                        backgroundColor: 'var(--app-accent, #3b82f6)',
+                        color: 'var(--app-accent-text, #ffffff)',
+                      }
+                    : undefined
+                }
+                className={`flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-xl px-1.5 py-1.5 text-[11px] font-medium transition md:px-3.5 ${
+                  item.active
+                    ? 'font-bold shadow-sm'
                     : 'text-zinc-400 hover:text-zinc-200'
                 }`}
               >

@@ -82,7 +82,7 @@ export function AiCoachDrawer() {
 
       {open && (
         <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/75 sm:items-center sm:p-4">
-          <div className="flex h-[80vh] w-full max-w-md flex-col rounded-t-3xl border border-zinc-800 bg-zinc-950 sm:max-w-lg sm:rounded-3xl">
+          <div className="flex h-[80vh] w-full max-w-md flex-col rounded-t-3xl border border-zinc-800 bg-zinc-900 sm:max-w-lg sm:rounded-3xl">
             <div className="flex items-center justify-between border-b border-zinc-800 px-4 py-3">
               <div className="flex items-center gap-2">
                 <Sparkles className="h-4 w-4 text-amber-400" />

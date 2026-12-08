@@ -100,7 +100,7 @@ export default function TogetherCheckInPage() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-md space-y-5 px-4 pb-36 pt-6 md:max-w-3xl md:pb-12 md:pt-24 lg:max-w-5xl">
+    <div className="mx-auto w-full max-w-md space-y-5 px-4 pb-44 pt-6 md:max-w-3xl md:pb-12 md:pt-24 lg:max-w-5xl">
       <header>
         <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-zinc-300">
           <Users className="h-3.5 w-3.5" />
