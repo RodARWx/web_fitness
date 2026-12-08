@@ -45,15 +45,16 @@ export function BottomNav() {
         {items.map((item) => {
           const Icon = item.icon;
           return (
-            <Link
-              key={item.href}
-              href={item.href}
-              className={`flex min-w-0 flex-1 flex-col items-center gap-0.5 px-1.5 py-1 text-[11px] font-medium transition md:px-3 ${
-                item.active
-                  ? 'text-blue-400'
-                  : 'text-zinc-400 hover:text-zinc-200'
-              }`}
-            >
+              <Link
+                key={item.href}
+                href={item.href}
+                style={item.active ? { color: 'var(--app-accent, #60a5fa)' } : undefined}
+                className={`flex min-w-0 flex-1 flex-col items-center gap-0.5 px-1.5 py-1 text-[11px] font-medium transition md:px-3 ${
+                  item.active
+                    ? 'font-bold'
+                    : 'text-zinc-400 hover:text-zinc-200'
+                }`}
+              >
               <Icon className="h-5 w-5" />
               <span>{item.label}</span>
             </Link>

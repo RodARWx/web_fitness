@@ -1,14 +1,19 @@
 'use client';
 
 import { useEffect } from 'react';
-import { applyGlobalBackground, isValidHexColor, parseThemePreset } from '@/lib/theme';
+import { applyGlobalTheme, parseThemePreset } from '@/lib/theme';
 
 export function ThemeSync() {
   useEffect(() => {
     try {
-      const cached = localStorage.getItem('duofit_bg_hex');
-      if (isValidHexColor(cached)) {
-        applyGlobalBackground(cached);
+      const raw = localStorage.getItem('duofit_theme_v2');
+      if (raw) {
+        const parsed = JSON.parse(raw) as {
+          bgHex?: string;
+          cardHex?: string;
+          accentHex?: string;
+        };
+        applyGlobalTheme(parsed);
       }
     } catch {
       // ignore
@@ -20,9 +25,13 @@ export function ThemeSync() {
       .then((data) => {
         if (cancelled || !data) return;
         const target = data.activeUser ?? data.profiles?.[0];
-        if (target?.themePreset) {
-          const { bgHex } = parseThemePreset(target.themePreset);
-          applyGlobalBackground(bgHex);
+        if (target) {
+          const { bgHex, cardHex } = parseThemePreset(target.themePreset);
+          applyGlobalTheme({
+            bgHex,
+            cardHex,
+            accentHex: target.accentColor,
+          });
         }
       })
       .catch(() => {

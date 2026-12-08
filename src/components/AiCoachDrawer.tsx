@@ -73,7 +73,7 @@ export function AiCoachDrawer() {
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="fixed bottom-20 right-3 z-30 flex items-center gap-1.5 rounded-full border border-blue-500/40 bg-zinc-900/95 px-3.5 py-2 text-xs font-bold text-blue-300 shadow-lg backdrop-blur-md active:scale-95 md:bottom-6 md:right-6"
+          className="border-accent text-accent fixed bottom-20 right-3 z-30 flex items-center gap-1.5 rounded-full border bg-zinc-900/95 px-3.5 py-2 text-xs font-bold shadow-lg backdrop-blur-md active:scale-95 md:bottom-6 md:right-6"
         >
           <Sparkles className="h-4 w-4 text-amber-400" />
           Coach IA
@@ -110,7 +110,7 @@ export function AiCoachDrawer() {
                   <div
                     className={`max-w-[85%] whitespace-pre-wrap rounded-2xl px-3.5 py-2.5 leading-relaxed ${
                       m.role === 'user'
-                        ? 'bg-blue-600 text-white'
+                        ? 'btn-accent'
                         : 'border border-zinc-800 bg-zinc-900 text-zinc-200'
                     }`}
                   >
@@ -155,7 +155,7 @@ export function AiCoachDrawer() {
               <button
                 type="submit"
                 disabled={loading || !input.trim()}
-                className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-600 text-white disabled:opacity-40"
+                className="btn-accent flex h-9 w-9 items-center justify-center rounded-xl disabled:opacity-40"
               >
                 <Send className="h-4 w-4" />
               </button>

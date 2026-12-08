@@ -14,6 +14,7 @@ export interface ThemePresetMeta {
   defaultAccent: string;
   pageBg: string;
   previewBg: string;
+  previewCard: string;
 }
 
 export const THEME_PRESETS: ThemePresetMeta[] = [
@@ -24,6 +25,7 @@ export const THEME_PRESETS: ThemePresetMeta[] = [
     defaultAccent: '#dc2626',
     pageBg: 'bg-black',
     previewBg: '#000000',
+    previewCard: '#141417',
   },
   {
     id: 'pastel_pink',
@@ -32,6 +34,7 @@ export const THEME_PRESETS: ThemePresetMeta[] = [
     defaultAccent: '#f9a8d4',
     pageBg: 'bg-zinc-950',
     previewBg: '#09090b',
+    previewCard: '#18181b',
   },
   {
     id: 'electric_blue',
@@ -40,6 +43,7 @@ export const THEME_PRESETS: ThemePresetMeta[] = [
     defaultAccent: '#3b82f6',
     pageBg: 'bg-slate-950',
     previewBg: '#020617',
+    previewCard: '#0f172a',
   },
   {
     id: 'emerald_dark',
@@ -48,6 +52,7 @@ export const THEME_PRESETS: ThemePresetMeta[] = [
     defaultAccent: '#10b981',
     pageBg: 'bg-zinc-950',
     previewBg: '#09090b',
+    previewCard: '#111c18',
   },
   {
     id: 'royal_purple',
@@ -55,7 +60,8 @@ export const THEME_PRESETS: ThemePresetMeta[] = [
     description: 'Estética violeta de alto contraste',
     defaultAccent: '#a855f7',
     pageBg: 'bg-zinc-950',
-    previewBg: '#09090b',
+    previewBg: '#0c0814',
+    previewCard: '#1a122b',
   },
   {
     id: 'amber_gold',
@@ -64,6 +70,7 @@ export const THEME_PRESETS: ThemePresetMeta[] = [
     defaultAccent: '#f59e0b',
     pageBg: 'bg-neutral-950',
     previewBg: '#0a0a0a',
+    previewCard: '#1a1712',
   },
   {
     id: 'obsidian_mono',
@@ -72,6 +79,7 @@ export const THEME_PRESETS: ThemePresetMeta[] = [
     defaultAccent: '#f4f4f5',
     pageBg: 'bg-black',
     previewBg: '#000000',
+    previewCard: '#18181b',
   },
 ];
 
@@ -103,6 +111,19 @@ export const BG_COLOR_SWATCHES = [
   { hex: '#fef3c7', label: 'Crema Cálido' },
 ];
 
+export const CARD_COLOR_SWATCHES = [
+  { hex: '#18181b', label: 'Carbón' },
+  { hex: '#09090b', label: 'Negro Suave' },
+  { hex: '#0f172a', label: 'Azul Pizarra' },
+  { hex: '#1a122b', label: 'Púrpura Card' },
+  { hex: '#111c18', label: 'Verde Oscuro' },
+  { hex: '#261116', label: 'Vino Card' },
+  { hex: '#27272a', label: 'Gris Medio' },
+  { hex: '#ffffff', label: 'Blanco Puro' },
+  { hex: '#fdf2f8', label: 'Rosa Claro' },
+  { hex: '#f1f5f9', label: 'Gris Perla' },
+];
+
 export function isValidHexColor(hex?: string | null): hex is string {
   return typeof hex === 'string' && /^#[0-9a-fA-F]{6}$/.test(hex.trim());
 }
@@ -129,52 +150,94 @@ export function getContrastTextColor(hex: string): string {
 }
 
 /**
- * Extrae presetId y color de fondo personalizado desde `themePreset`
- * (formato soportado: "presetId" o "presetId|#rrggbb").
+ * Extrae presetId, bgHex y cardHex desde `themePreset`
+ * (formato soportado: "presetId", "presetId|#bg" o "presetId|#bg|#card").
  */
 export function parseThemePreset(themePreset?: string | null): {
   presetId: ThemePresetId;
   bgHex: string;
+  cardHex: string;
 } {
-  const [rawId, rawBg] = (themePreset ?? '').split('|');
+  const [rawId, rawBg, rawCard] = (themePreset ?? '').split('|');
   const presetMeta =
     THEME_PRESETS.find((t) => t.id === rawId) ?? THEME_PRESETS[0];
   const bgHex = isValidHexColor(rawBg)
     ? rawBg.trim().toLowerCase()
     : presetMeta.previewBg;
-  return { presetId: presetMeta.id, bgHex };
+  const cardHex = isValidHexColor(rawCard)
+    ? rawCard.trim().toLowerCase()
+    : isLightColor(bgHex)
+      ? '#ffffff'
+      : presetMeta.previewCard;
+  return { presetId: presetMeta.id, bgHex, cardHex };
 }
 
 export function serializeThemePreset(
   presetId: ThemePresetId | string,
-  bgHex?: string | null
+  bgHex?: string | null,
+  cardHex?: string | null
 ): string {
   const meta =
     THEME_PRESETS.find((t) => t.id === presetId) ?? THEME_PRESETS[0];
-  if (isValidHexColor(bgHex)) {
-    return `${meta.id}|${bgHex.trim().toLowerCase()}`;
-  }
-  return meta.id;
+  const bg = isValidHexColor(bgHex) ? bgHex.trim().toLowerCase() : meta.previewBg;
+  const card = isValidHexColor(cardHex)
+    ? cardHex.trim().toLowerCase()
+    : meta.previewCard;
+  return `${meta.id}|${bg}|${card}`;
 }
 
-export function applyGlobalBackground(bgHex: string) {
-  if (typeof document === 'undefined' || !isValidHexColor(bgHex)) return;
-  const normalized = bgHex.trim().toLowerCase();
-  const mode = isLightColor(normalized) ? 'light' : 'dark';
-  document.documentElement.style.setProperty('--app-bg', normalized);
-  document.documentElement.style.backgroundColor = normalized;
-  document.body.style.backgroundColor = normalized;
-  document.documentElement.setAttribute('data-theme-mode', mode);
+export function applyGlobalTheme(opts: {
+  bgHex?: string | null;
+  cardHex?: string | null;
+  accentHex?: string | null;
+}) {
+  if (typeof document === 'undefined') return;
+  const bg = isValidHexColor(opts.bgHex)
+    ? opts.bgHex.trim().toLowerCase()
+    : '#09090b';
+  const card = isValidHexColor(opts.cardHex)
+    ? opts.cardHex.trim().toLowerCase()
+    : isLightColor(bg)
+      ? '#ffffff'
+      : '#18181b';
+  const accent = isValidHexColor(opts.accentHex)
+    ? opts.accentHex.trim().toLowerCase()
+    : '#3b82f6';
+
+  const bgMode = isLightColor(bg) ? 'light' : 'dark';
+  const cardMode = isLightColor(card) ? 'light' : 'dark';
+  const accentText = getContrastTextColor(accent);
+
+  const root = document.documentElement;
+  root.style.setProperty('--app-bg', bg);
+  root.style.setProperty('--app-card', card);
+  root.style.setProperty('--app-accent', accent);
+  root.style.setProperty('--app-accent-text', accentText);
+  root.style.setProperty('--app-accent-soft', `${accent}24`);
+  root.style.setProperty('--app-accent-border', `${accent}59`);
+  root.style.backgroundColor = bg;
+  document.body.style.backgroundColor = bg;
+  root.setAttribute('data-theme-mode', bgMode);
+  root.setAttribute('data-card-mode', cardMode);
+
   try {
-    localStorage.setItem('duofit_bg_hex', normalized);
+    localStorage.setItem(
+      'duofit_theme_v2',
+      JSON.stringify({ bgHex: bg, cardHex: card, accentHex: accent })
+    );
   } catch {
     // ignore storage errors
   }
 }
 
+export function applyGlobalBackground(bgHex: string) {
+  applyGlobalTheme({ bgHex });
+}
+
 export interface ProfileTheme {
   preset: ThemePresetId;
   bgHex: string;
+  cardHex: string;
   isLightBg: boolean;
   accentHex: string;
   accentTextHex: string;
@@ -193,7 +256,7 @@ export function getProfileTheme(
   themePreset?: string | null,
   customAccentColor?: string | null
 ): ProfileTheme {
-  const { presetId, bgHex } = parseThemePreset(themePreset);
+  const { presetId, bgHex, cardHex } = parseThemePreset(themePreset);
   const presetMeta =
     THEME_PRESETS.find((t) => t.id === presetId) ?? THEME_PRESETS[0];
 
@@ -206,6 +269,7 @@ export function getProfileTheme(
   return {
     preset: presetMeta.id,
     bgHex,
+    cardHex,
     isLightBg: isLightColor(bgHex),
     accentHex,
     accentTextHex,

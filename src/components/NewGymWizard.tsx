@@ -181,7 +181,7 @@ export function NewGymWizard({
             type="button"
             disabled={!name.trim()}
             onClick={() => setStep(2)}
-            className="flex w-full items-center justify-center gap-2 rounded-2xl bg-blue-600 py-3 text-sm font-bold text-white disabled:opacity-40"
+            className="btn-accent flex w-full items-center justify-center gap-2 rounded-2xl py-3 text-sm font-bold disabled:opacity-40"
           >
             Siguiente: Elegir Máquinas
             <ArrowRight className="h-4 w-4" />

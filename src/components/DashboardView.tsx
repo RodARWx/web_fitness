@@ -228,9 +228,19 @@ export function DashboardView() {
       <section className="grid grid-cols-2 gap-3">
         <Link
           href="/solo"
-          className="flex flex-col justify-between rounded-2xl border border-blue-500/30 bg-gradient-to-br from-blue-950/60 to-zinc-900 p-4 transition active:scale-[0.98]"
+          style={{
+            borderColor: `${competitors[0]?.accentColor ?? '#3b82f6'}55`,
+            background: `linear-gradient(135deg, ${competitors[0]?.accentColor ?? '#3b82f6'}22, var(--app-card, #18181b))`,
+          }}
+          className="flex flex-col justify-between rounded-2xl border p-4 transition active:scale-[0.98]"
         >
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600/20 text-blue-400">
+          <div
+            className="flex h-10 w-10 items-center justify-center rounded-xl"
+            style={{
+              backgroundColor: `${competitors[0]?.accentColor ?? '#3b82f6'}26`,
+              color: competitors[0]?.accentColor ?? '#60a5fa',
+            }}
+          >
             <User className="h-5 w-5" />
           </div>
           <div className="mt-3">
@@ -243,9 +253,19 @@ export function DashboardView() {
 
         <Link
           href="/together"
-          className="flex flex-col justify-between rounded-2xl border border-pink-500/30 bg-gradient-to-br from-pink-950/50 to-zinc-900 p-4 transition active:scale-[0.98]"
+          style={{
+            borderColor: `${competitors[1]?.accentColor ?? '#ec4899'}55`,
+            background: `linear-gradient(135deg, ${competitors[1]?.accentColor ?? '#ec4899'}22, var(--app-card, #18181b))`,
+          }}
+          className="flex flex-col justify-between rounded-2xl border p-4 transition active:scale-[0.98]"
         >
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-pink-600/20 text-pink-400">
+          <div
+            className="flex h-10 w-10 items-center justify-center rounded-xl"
+            style={{
+              backgroundColor: `${competitors[1]?.accentColor ?? '#ec4899'}26`,
+              color: competitors[1]?.accentColor ?? '#f472b6',
+            }}
+          >
             <Users className="h-5 w-5" />
           </div>
           <div className="mt-3">
@@ -265,7 +285,7 @@ export function DashboardView() {
           </span>
           <Link
             href="/gyms"
-            className="inline-flex items-center gap-1 text-blue-400 hover:underline"
+            className="text-accent inline-flex items-center gap-1 hover:underline"
           >
             <Plus className="h-3 w-3" />
             Nuevo Gym
@@ -331,7 +351,7 @@ export function DashboardView() {
           </h2>
           <Link
             href="/schedule"
-            className="text-xs font-medium text-blue-400 hover:underline"
+            className="text-accent text-xs font-medium hover:underline"
           >
             Editar →
           </Link>

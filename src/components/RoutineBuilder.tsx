@@ -330,7 +330,7 @@ export function RoutineBuilder({
           <button
             type="button"
             onClick={addExercise}
-            className="flex items-center gap-1 rounded-xl bg-blue-600 px-3 py-2 text-xs font-bold text-white"
+            className="btn-accent flex items-center gap-1 rounded-xl px-3 py-2 text-xs font-bold"
           >
             <Plus className="h-4 w-4" />
             Añadir

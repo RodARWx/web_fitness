@@ -89,7 +89,7 @@ export default function GymsPage() {
           <button
             type="button"
             onClick={() => setShowWizard(true)}
-            className="flex items-center gap-1.5 rounded-xl bg-blue-600 px-3.5 py-2 text-xs font-bold text-white active:bg-blue-500"
+            className="btn-accent flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold"
           >
             <Plus className="h-4 w-4" />
             Nuevo Gym

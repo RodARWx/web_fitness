@@ -88,7 +88,7 @@ export function RestTimer({
           <button
             type="button"
             onClick={() => setIsRunning((r) => !r)}
-            className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-600 text-white active:bg-blue-500"
+            className="btn-accent flex h-8 w-8 items-center justify-center rounded-lg"
           >
             {isRunning ? (
               <Pause className="h-4 w-4" />

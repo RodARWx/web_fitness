@@ -246,7 +246,7 @@ export default function SchedulePage() {
         <button
           type="submit"
           disabled={saving}
-          className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-blue-600 py-2.5 text-xs font-bold text-white active:bg-blue-500 disabled:opacity-50"
+          className="btn-accent flex w-full items-center justify-center gap-1.5 rounded-xl py-2.5 text-xs font-bold disabled:opacity-50"
         >
           <Plus className="h-4 w-4" />
           {saving

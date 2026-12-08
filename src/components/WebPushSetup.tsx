@@ -90,7 +90,7 @@ export function WebPushSetup({ userId, userName }: WebPushSetupProps) {
         type="button"
         disabled={loading}
         onClick={enableWebPush}
-        className="w-full rounded-lg bg-blue-600 py-2 text-xs font-bold text-white active:bg-blue-500 disabled:opacity-50"
+        className="btn-accent w-full rounded-lg py-2 text-xs font-bold disabled:opacity-50"
       >
         {loading
           ? 'Activando...'

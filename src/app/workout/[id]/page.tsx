@@ -550,7 +550,7 @@ export default function ActiveWorkoutPage() {
             <button
               type="button"
               onClick={() => router.push('/dashboard')}
-              className="mt-5 w-full rounded-2xl bg-blue-600 py-3 text-sm font-bold text-white"
+              className="btn-accent mt-5 w-full rounded-2xl py-3 text-sm font-bold"
             >
               Ver Duelo Semanal →
             </button>
