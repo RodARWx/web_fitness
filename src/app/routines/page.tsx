@@ -80,7 +80,7 @@ export default function RoutinesPage() {
   }, [loadRoutines]);
 
   const activeUser = users.find((u) => u.id === selectedUserId);
-  const theme = getProfileTheme(activeUser?.themePreset);
+  const theme = getProfileTheme(activeUser?.themePreset, activeUser?.accentColor);
 
   const handleArchive = async (id: string) => {
     await fetch(`/api/routines/${id}`, { method: 'DELETE' });
@@ -111,7 +111,7 @@ export default function RoutinesPage() {
 
   return (
     <div className={`min-h-screen ${theme.pageBg}`}>
-      <div className="mx-auto max-w-md space-y-5 px-4 pb-24 pt-6">
+      <div className="mx-auto w-full max-w-md space-y-5 px-4 pb-28 pt-6 md:max-w-3xl lg:max-w-5xl">
         <header className="flex items-center justify-between">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wider text-zinc-400">

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { TrainingGoal } from '@prisma/client';
 import { hashPin } from '@/lib/auth';
+import { isValidHexColor, THEME_PRESETS } from '@/lib/theme';
 import { prisma } from '@/lib/prisma';
 
 export async function PATCH(
@@ -17,6 +18,8 @@ export async function PATCH(
       notifyWhatsapp?: boolean;
       trainingGoal?: TrainingGoal;
       themePreset?: string;
+      accentColor?: string;
+      avatarUrl?: string | null;
       newPin?: string;
     };
 
@@ -36,8 +39,25 @@ export async function PATCH(
     if (body.trainingGoal) data.trainingGoal = body.trainingGoal;
     if (body.themePreset) {
       data.themePreset = body.themePreset;
-      data.accentColor =
-        body.themePreset === 'pastel_pink' ? '#f9a8d4' : '#dc2626';
+      if (!body.accentColor) {
+        const preset = THEME_PRESETS.find((t) => t.id === body.themePreset);
+        if (preset) data.accentColor = preset.defaultAccent;
+      }
+    }
+    if (isValidHexColor(body.accentColor)) {
+      data.accentColor = body.accentColor.trim().toLowerCase();
+    }
+    if (body.avatarUrl !== undefined) {
+      if (body.avatarUrl === null || body.avatarUrl === '') {
+        data.avatarUrl = null;
+      } else if (
+        typeof body.avatarUrl === 'string' &&
+        body.avatarUrl.length <= 450000 &&
+        (body.avatarUrl.startsWith('data:image/') ||
+          body.avatarUrl.startsWith('https://'))
+      ) {
+        data.avatarUrl = body.avatarUrl;
+      }
     }
     if (body.newPin && /^\d{4}$/.test(body.newPin)) {
       data.pinHash = hashPin(body.newPin);
@@ -57,6 +77,7 @@ export async function PATCH(
         trainingGoal: true,
         themePreset: true,
         accentColor: true,
+        avatarUrl: true,
         onboarded: true,
       },
     });

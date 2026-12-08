@@ -48,7 +48,7 @@ export function RestTimer({
   const formatted = `${mins}:${secs.toString().padStart(2, '0')}`;
 
   return (
-    <div className="fixed bottom-16 left-0 right-0 z-30 mx-auto max-w-md px-3 pb-2">
+    <div className="fixed bottom-16 left-0 right-0 z-30 mx-auto max-w-md px-3 pb-2 md:bottom-24 md:max-w-xl">
       <div
         className={`flex items-center justify-between rounded-2xl border px-4 py-3 shadow-xl backdrop-blur-md ${
           secondsLeft === 0

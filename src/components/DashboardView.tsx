@@ -18,12 +18,14 @@ import {
   BarChart3,
 } from 'lucide-react';
 import type { DayScheduleSummary } from '@/domain';
+import { UserAvatar } from '@/components/UserAvatar';
 
 interface Competitor {
   id: string;
   name: string;
   slug: string;
   accentColor: string;
+  avatarUrl?: string | null;
   totalWorkouts: number;
   weeklyWorkouts: number;
   weeklyScore: number;
@@ -47,7 +49,7 @@ interface RecentLogItem {
   sessionScore: number;
   prCount: number;
   completedAt: string;
-  user: { name: string; accentColor: string };
+  user: { name: string; accentColor: string; avatarUrl?: string | null };
   routine: { name: string } | null;
   gym: { name: string };
 }
@@ -116,9 +118,9 @@ export function DashboardView() {
   const maxScore = Math.max(1, ...competitors.map((c) => c.weeklyScore));
 
   return (
-    <div className="mx-auto max-w-md space-y-6 px-4 pb-24 pt-6">
-      <header className="flex items-center justify-between">
-        <div>
+    <div className="mx-auto w-full max-w-md space-y-6 px-4 pb-28 pt-6 md:max-w-3xl lg:max-w-5xl">
+      <header className="flex flex-wrap items-center justify-between gap-3">
+        <div className="min-w-0">
           <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
             DuoFit • Rodrigo & Domenica
           </span>
@@ -182,13 +184,16 @@ export function DashboardView() {
       {/* Banner de configuración de perfiles / notificaciones */}
       <Link
         href="/profile"
-        className="flex items-center justify-between rounded-2xl border border-zinc-800 bg-zinc-900/50 px-4 py-2.5 text-xs text-zinc-300 hover:border-zinc-700"
+        className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-zinc-800 bg-zinc-900/50 px-4 py-2.5 text-xs text-zinc-300 hover:border-zinc-700"
       >
-        <span>
-          Configurar correos, WhatsApp, objetivos y rutinas
+        <span className="min-w-0">
+          Configurar foto, colores, objetivos y rutinas
         </span>
-        <span className="font-semibold text-white">Editar →</span>
+        <span className="shrink-0 font-semibold text-white">Editar →</span>
       </Link>
+
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <div className="space-y-6 lg:col-span-7">
 
       {/* Sesión en curso (para unirse desde cada celular) */}
       {activeSessions.length > 0 && (
@@ -271,9 +276,17 @@ export function DashboardView() {
           const widthPct = Math.round((comp.weeklyScore / maxScore) * 100);
           return (
             <div key={comp.id} className="space-y-1.5">
-              <div className="flex items-center justify-between text-sm">
-                <span className="font-bold text-white">{comp.name}</span>
-                <span className="font-mono font-bold text-white">
+              <div className="flex items-center justify-between gap-2 text-sm">
+                <div className="flex min-w-0 items-center gap-2">
+                  <UserAvatar
+                    name={comp.name}
+                    avatarUrl={comp.avatarUrl}
+                    accentColor={comp.accentColor}
+                    size="xs"
+                  />
+                  <span className="truncate font-bold text-white">{comp.name}</span>
+                </div>
+                <span className="shrink-0 font-mono font-bold text-white">
                   {comp.weeklyScore} pts
                 </span>
               </div>
@@ -299,12 +312,15 @@ export function DashboardView() {
 
         <Link
           href="/stats"
-          className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-xl border border-zinc-700 bg-zinc-950/70 py-2 text-xs font-semibold text-zinc-200 hover:border-zinc-600"
+          className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-xl border border-zinc-700 bg-zinc-950/70 px-3 py-2 text-center text-xs font-semibold text-zinc-200 hover:border-zinc-600"
         >
-          <BarChart3 className="h-3.5 w-3.5 text-amber-400" />
-          Ver Estadísticas y Gráficas Completas →
+          <BarChart3 className="h-3.5 w-3.5 shrink-0 text-amber-400" />
+          <span>Ver Estadísticas y Gráficas Completas →</span>
         </Link>
       </section>
+        </div>
+
+        <div className="space-y-6 lg:col-span-5">
 
       {/* Agenda Semanal de Pareja */}
       <section className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-4 space-y-2.5">
@@ -424,20 +440,28 @@ export function DashboardView() {
               <Link
                 key={log.id}
                 href={`/workout/${log.id}`}
-                className="flex items-center justify-between rounded-2xl border border-zinc-800 bg-zinc-900/50 px-3.5 py-2.5 text-xs transition hover:border-zinc-700"
+                className="flex items-center justify-between gap-2 rounded-2xl border border-zinc-800 bg-zinc-900/50 px-3.5 py-2.5 text-xs transition hover:border-zinc-700"
               >
-                <div>
-                  <p className="font-semibold text-white">
-                    <span style={{ color: log.user.accentColor }}>
-                      {log.user.name}
-                    </span>{' '}
-                    • {log.routine?.name ?? 'Entrenamiento'}
-                  </p>
-                  <p className="text-[11px] text-zinc-400">
-                    {log.gym.name} • Toca para ver detalle
-                  </p>
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <UserAvatar
+                    name={log.user.name}
+                    avatarUrl={log.user.avatarUrl}
+                    accentColor={log.user.accentColor}
+                    size="sm"
+                  />
+                  <div className="min-w-0">
+                    <p className="truncate font-semibold text-white">
+                      <span style={{ color: log.user.accentColor }}>
+                        {log.user.name}
+                      </span>{' '}
+                      • {log.routine?.name ?? 'Entrenamiento'}
+                    </p>
+                    <p className="truncate text-[11px] text-zinc-400">
+                      {log.gym.name} • Toca para ver detalle
+                    </p>
+                  </div>
                 </div>
-                <div className="text-right">
+                <div className="shrink-0 text-right">
                   <p className="font-bold text-emerald-400">
                     {log.sessionScore} pts
                   </p>
@@ -452,6 +476,8 @@ export function DashboardView() {
           </div>
         )}
       </section>
+        </div>
+      </div>
     </div>
   );
 }

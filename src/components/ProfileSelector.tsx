@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { ArrowRight } from 'lucide-react';
+import { UserAvatar } from '@/components/UserAvatar';
 
 export interface ProfileOption {
   id: string;
@@ -9,6 +10,7 @@ export interface ProfileOption {
   slug: string;
   accentColor: string;
   themePreset?: string;
+  avatarUrl?: string | null;
 }
 
 interface ProfileSelectorProps {
@@ -40,7 +42,7 @@ export function ProfileSelector({
   };
 
   return (
-    <div className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-5 py-8">
+    <div className="mx-auto flex min-h-screen w-full max-w-md flex-col justify-center px-5 py-8 md:max-w-2xl">
       <div className="mb-8 text-center">
         <span className="inline-block rounded-full bg-zinc-900 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-zinc-400">
           Entrenar Solo
@@ -53,7 +55,7 @@ export function ProfileSelector({
         </p>
       </div>
 
-      <div className="grid grid-cols-1 gap-3">
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
         {profiles.map((profile) => {
           const isLoading = loadingSlug === profile.slug;
           return (
@@ -65,14 +67,14 @@ export function ProfileSelector({
               style={{ borderColor: `${profile.accentColor}66` }}
               className="flex items-center justify-between rounded-2xl border-2 bg-zinc-900/80 p-4 text-left transition active:scale-[0.99] disabled:opacity-60"
             >
-              <div className="flex items-center gap-3.5">
-                <div
-                  className="flex h-12 w-12 items-center justify-center rounded-full text-lg font-bold text-white"
-                  style={{ backgroundColor: profile.accentColor }}
-                >
-                  {profile.name.charAt(0).toUpperCase()}
-                </div>
-                <div>
+              <div className="flex min-w-0 items-center gap-3.5">
+                <UserAvatar
+                  name={profile.name}
+                  avatarUrl={profile.avatarUrl}
+                  accentColor={profile.accentColor}
+                  size="lg"
+                />
+                <div className="min-w-0">
                   <p className="text-base font-bold text-white">
                     {profile.name}
                   </p>

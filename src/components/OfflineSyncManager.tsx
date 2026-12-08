@@ -61,7 +61,7 @@ export function OfflineSyncManager() {
   }
 
   return (
-    <div className="sticky top-0 z-50 mx-auto max-w-md px-3 pt-2">
+    <div className="sticky top-0 z-50 mx-auto w-full max-w-md px-3 pt-2 md:max-w-3xl lg:max-w-5xl">
       {!isOnline ? (
         <div className="flex items-center justify-between rounded-xl border border-amber-500/40 bg-amber-950/90 px-3 py-2 text-[11px] text-amber-200 shadow-lg backdrop-blur-md">
           <span className="flex items-center gap-1.5 font-medium">

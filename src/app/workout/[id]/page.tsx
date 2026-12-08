@@ -257,12 +257,12 @@ export default function ActiveWorkoutPage() {
     );
   }
 
-  const theme = getProfileTheme(workout.user?.themePreset);
+  const theme = getProfileTheme(workout.user?.themePreset, workout.user?.accentColor);
   const isCompleted = workout.status === 'COMPLETED';
 
   return (
     <div className={`min-h-screen ${theme.pageBg}`}>
-    <div className="mx-auto max-w-md px-4 pb-36 pt-5">
+    <div className="mx-auto w-full max-w-md px-4 pb-36 pt-5 md:max-w-3xl lg:max-w-4xl">
       <header className="mb-5 flex items-center justify-between gap-2">
         <button
           type="button"

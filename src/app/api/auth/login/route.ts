@@ -24,6 +24,8 @@ export async function POST(req: Request) {
         name: user.name,
         slug: user.slug,
         accentColor: user.accentColor,
+        themePreset: user.themePreset,
+        avatarUrl: user.avatarUrl,
       },
     });
   } catch (error) {

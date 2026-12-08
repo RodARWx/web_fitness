@@ -3,9 +3,11 @@
 @tailwind utilities;
 
 @layer base {
-  html {
+  html,
+  body {
     background-color: #09090b;
     color: #fafafa;
+    overflow-x: hidden;
     -webkit-tap-highlight-color: transparent;
   }
 }

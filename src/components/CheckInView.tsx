@@ -38,7 +38,7 @@ export function CheckInView({
   accentColor,
   themePreset,
 }: CheckInViewProps) {
-  const theme = getProfileTheme(themePreset);
+  const theme = getProfileTheme(themePreset, accentColor);
   const router = useRouter();
   const [gyms, setGyms] = useState<GymOption[]>([]);
   const [routines, setRoutines] = useState<RoutineOption[]>([]);
@@ -105,7 +105,7 @@ export function CheckInView({
   };
 
   return (
-    <div className="mx-auto max-w-md space-y-5 px-4 pb-24 pt-6">
+    <div className="mx-auto w-full max-w-md space-y-5 px-4 pb-28 pt-6 md:max-w-3xl lg:max-w-4xl">
       <header className="flex items-center justify-between">
         <div>
           <p className="text-xs font-medium uppercase tracking-wider text-zinc-400">

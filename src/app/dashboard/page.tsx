@@ -77,7 +77,7 @@ export default function DashboardPage() {
   const unlockedSet = new Set(activeCompetitor?.unlockedAchievementIds ?? []);
 
   return (
-    <div className="mx-auto max-w-md space-y-6 px-4 pb-24 pt-6">
+    <div className="mx-auto w-full max-w-md space-y-6 px-4 pb-28 pt-6 md:max-w-3xl lg:max-w-5xl">
       <header>
         <p className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
           Competencia Justa (Últimos 7 días)

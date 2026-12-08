@@ -12,6 +12,7 @@ export async function GET() {
         slug: true,
         accentColor: true,
         themePreset: true,
+        avatarUrl: true,
         email: true,
         whatsappPhone: true,
         notifyEmail: true,

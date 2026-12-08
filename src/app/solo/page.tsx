@@ -56,11 +56,11 @@ export default function SoloPage() {
     );
   }
 
-  const theme = getProfileTheme(activeUser.themePreset);
+  const theme = getProfileTheme(activeUser.themePreset, activeUser.accentColor);
 
   return (
     <div className={`min-h-screen ${theme.pageBg}`}>
-      <div className="mx-auto flex max-w-md justify-end px-4 pt-4">
+      <div className="mx-auto flex w-full max-w-md justify-end px-4 pt-4 md:max-w-3xl lg:max-w-5xl">
         <button
           type="button"
           onClick={handleSwitchProfile}

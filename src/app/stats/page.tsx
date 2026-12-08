@@ -40,7 +40,7 @@ export default function StatsPage() {
   }, []);
 
   const active = users.find((u) => u.id === selectedUserId);
-  const theme = getProfileTheme(active?.themePreset);
+  const theme = getProfileTheme(active?.themePreset, active?.accentColor);
 
   const getMetricConfig = (): {
     title: string;
@@ -89,7 +89,7 @@ export default function StatsPage() {
 
   return (
     <div className={`min-h-screen ${theme.pageBg}`}>
-      <div className="mx-auto max-w-md space-y-5 px-4 pb-24 pt-6">
+      <div className="mx-auto w-full max-w-md space-y-5 px-4 pb-28 pt-6 md:max-w-3xl lg:max-w-5xl">
         <header>
           <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-zinc-400">
             <BarChart3 className="h-3.5 w-3.5" />

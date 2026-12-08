@@ -73,7 +73,7 @@ export function WorkoutSetRow({
 
   return (
     <div
-      className={`grid grid-cols-12 items-center gap-1.5 rounded-xl border px-2.5 py-2 transition ${
+      className={`grid grid-cols-12 items-center gap-1 rounded-xl border px-1.5 py-2 transition sm:gap-1.5 sm:px-2.5 ${
         set.completed
           ? 'border-emerald-500/40 bg-emerald-950/25'
           : lockedByWarmup
@@ -83,11 +83,11 @@ export function WorkoutSetRow({
               : 'border-zinc-800 bg-zinc-900/60'
       }`}
     >
-      <div className="col-span-2 flex items-center gap-1 text-xs font-semibold">
+      <div className="col-span-2 flex min-w-0 items-center gap-0.5 text-xs font-semibold">
         {set.isWarmup ? (
-          <span className="inline-flex items-center gap-0.5 rounded bg-amber-500/20 px-1.5 py-0.5 text-[10px] text-amber-300">
-            <Flame className="h-3 w-3" />
-            Aprox
+          <span className="inline-flex items-center gap-0.5 truncate rounded bg-amber-500/20 px-1 py-0.5 text-[10px] text-amber-300">
+            <Flame className="h-3 w-3 shrink-0" />
+            <span className="truncate">Aprox</span>
           </span>
         ) : (
           <span className="text-zinc-300">S{set.setNumber}</span>

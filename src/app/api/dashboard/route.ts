@@ -16,6 +16,8 @@ export async function GET() {
           name: true,
           slug: true,
           accentColor: true,
+          themePreset: true,
+          avatarUrl: true,
           workoutLogs: {
             where: { status: 'COMPLETED', completedAt: { gte: sevenDaysAgo } },
             orderBy: { completedAt: 'desc' },
@@ -38,7 +40,7 @@ export async function GET() {
         orderBy: { completedAt: 'desc' },
         take: 10,
         include: {
-          user: { select: { name: true, accentColor: true } },
+          user: { select: { name: true, accentColor: true, avatarUrl: true } },
           routine: { select: { name: true } },
           gym: { select: { name: true } },
         },
@@ -46,7 +48,7 @@ export async function GET() {
       prisma.gym.count(),
       prisma.weeklyScheduleSlot.findMany({
         include: {
-          user: { select: { id: true, name: true, accentColor: true } },
+          user: { select: { id: true, name: true, accentColor: true, avatarUrl: true } },
           preferredGym: { select: { name: true } },
         },
         orderBy: [{ dayOfWeek: 'asc' }, { startTime: 'asc' }],
@@ -57,7 +59,7 @@ export async function GET() {
         select: {
           id: true,
           gym: { select: { name: true } },
-          user: { select: { id: true, name: true, accentColor: true } },
+          user: { select: { id: true, name: true, accentColor: true, avatarUrl: true } },
           routine: { select: { name: true } },
         },
       }),
@@ -84,6 +86,8 @@ export async function GET() {
         name: u.name,
         slug: u.slug,
         accentColor: u.accentColor,
+        themePreset: u.themePreset,
+        avatarUrl: u.avatarUrl,
         totalWorkouts: u._count.workoutLogs,
         weeklyWorkouts,
         weeklyScore,

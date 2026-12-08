@@ -40,15 +40,15 @@ export function BottomNav() {
   ];
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-40 border-t border-zinc-800 bg-zinc-950/95 backdrop-blur-md">
-      <div className="mx-auto flex max-w-md items-center justify-around py-2">
+    <nav className="fixed bottom-0 left-0 right-0 z-40 border-t border-zinc-800 bg-zinc-950/95 backdrop-blur-md md:bottom-4 md:left-1/2 md:right-auto md:w-auto md:min-w-[540px] md:-translate-x-1/2 md:rounded-2xl md:border md:shadow-2xl">
+      <div className="mx-auto flex max-w-md items-center justify-around px-1 py-2 md:max-w-none md:px-4">
         {items.map((item) => {
           const Icon = item.icon;
           return (
             <Link
               key={item.href}
               href={item.href}
-              className={`flex flex-col items-center gap-0.5 px-2.5 py-1 text-[11px] font-medium transition ${
+              className={`flex min-w-0 flex-1 flex-col items-center gap-0.5 px-1.5 py-1 text-[11px] font-medium transition md:px-3 ${
                 item.active
                   ? 'text-blue-400'
                   : 'text-zinc-400 hover:text-zinc-200'

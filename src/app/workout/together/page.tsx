@@ -212,7 +212,7 @@ function TogetherWorkoutContent() {
   }
 
   return (
-    <div className="mx-auto max-w-md px-4 pb-36 pt-5">
+    <div className="mx-auto w-full max-w-md px-4 pb-36 pt-5 md:max-w-3xl lg:max-w-5xl">
       <header className="mb-4 flex items-center justify-between">
         <div>
           <p className="flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-pink-400">
