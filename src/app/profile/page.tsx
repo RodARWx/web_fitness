@@ -146,10 +146,24 @@ export default function ProfileSetupPage() {
     void loadProfiles();
   }, [loadProfiles]);
 
+  const persistActiveProfile = async (slug?: string) => {
+    if (!slug) return;
+    try {
+      await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ slug }),
+      });
+    } catch {
+      // ignore
+    }
+  };
+
   const handleSelectProfile = (p: ProfileRecord) => {
     setSelectedId(p.id);
     hydrateForm(p);
     setSavedMsg(null);
+    void persistActiveProfile(p.slug);
   };
 
   const handleSelectPreset = (
@@ -233,6 +247,8 @@ export default function ProfileSetupPage() {
         }),
       });
       if (res.ok) {
+        const selected = profiles.find((p) => p.id === selectedId);
+        await persistActiveProfile(selected?.slug);
         applyGlobalTheme({ bgHex: bgColor, cardHex: cardColor, accentHex: accentColor });
         setSavedMsg('¡Perfil guardado correctamente!');
         await loadProfiles();
