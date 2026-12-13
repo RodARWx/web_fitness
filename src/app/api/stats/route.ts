@@ -15,11 +15,18 @@ export async function GET() {
           where: { status: 'COMPLETED' },
           orderBy: { completedAt: 'asc' },
           take: 15,
-          include: {
+          select: {
+            completedAt: true,
+            sessionScore: true,
+            prCount: true,
             exercises: {
-              include: {
+              select: {
                 exercise: { select: { muscleGroup: true } },
-                sets: { where: { isWarmup: false, completed: true } },
+                _count: {
+                  select: {
+                    sets: { where: { isWarmup: false, completed: true } },
+                  },
+                },
               },
             },
           },
@@ -27,11 +34,13 @@ export async function GET() {
         bodyMeasurements: {
           orderBy: { recordedAt: 'asc' },
           take: 15,
+          select: { recordedAt: true, weightKg: true },
         },
         baselines: {
           orderBy: { bestCalculated1rm: 'desc' },
           take: 8,
-          include: {
+          select: {
+            bestCalculated1rm: true,
             exercise: { select: { name: true, muscleGroup: true } },
           },
         },
@@ -67,7 +76,7 @@ export async function GET() {
       for (const log of u.workoutLogs) {
         for (const we of log.exercises) {
           const mg = we.exercise.muscleGroup;
-          muscleMap[mg] = (muscleMap[mg] ?? 0) + we.sets.length;
+          muscleMap[mg] = (muscleMap[mg] ?? 0) + we._count.sets;
         }
       }
 

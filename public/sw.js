@@ -1,4 +1,4 @@
-const CACHE_NAME = 'duofit-offline-v1';
+const CACHE_NAME = 'duofit-offline-v2';
 const STATIC_ASSETS = ['/', '/solo', '/together', '/gyms', '/schedule', '/manifest.json', '/icon.svg'];
 
 self.addEventListener('install', function (event) {
@@ -25,6 +25,7 @@ self.addEventListener('fetch', function (event) {
 
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
+  if (url.pathname.startsWith('/api/')) return;
 
   // Assets estáticos de Next.js: Cache-First
   if (url.pathname.startsWith('/_next/static/')) {

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { hasRequiredEquipment } from '@/domain';
 import { prisma } from '@/lib/prisma';
+import { getExerciseCatalogAndSubstitutions } from '@/services/workoutService';
 
 export async function GET(
   _req: Request,
@@ -9,33 +10,25 @@ export async function GET(
   try {
     const { id } = await context.params;
 
-    const workout = await prisma.workoutLog.findUnique({
-      where: { id },
-      include: {
-        user: { select: { id: true, name: true, accentColor: true, themePreset: true } },
-        gym: true,
-        routine: true,
-        exercises: {
-          orderBy: { orderIndex: 'asc' },
-          include: {
-            exercise: {
-              include: {
-                substitutionsFrom: {
-                  orderBy: { priority: 'asc' },
-                  include: {
-                    substituteExercise: {
-                      include: { requiredEquipment: true },
-                    },
-                  },
-                },
-              },
+    const [workout, catalogData] = await Promise.all([
+      prisma.workoutLog.findUnique({
+        where: { id },
+        include: {
+          user: { select: { id: true, name: true, accentColor: true, themePreset: true } },
+          gym: true,
+          routine: true,
+          exercises: {
+            orderBy: { orderIndex: 'asc' },
+            include: {
+              exercise: true,
+              originalExercise: { select: { id: true, name: true } },
+              sets: { orderBy: { setNumber: 'asc' } },
             },
-            originalExercise: { select: { id: true, name: true } },
-            sets: { orderBy: { setNumber: 'asc' } },
           },
         },
-      },
-    });
+      }),
+      getExerciseCatalogAndSubstitutions(),
+    ]);
 
     if (!workout) {
       return NextResponse.json({ error: 'Sesión no encontrada' }, { status: 404 });
@@ -46,15 +39,18 @@ export async function GET(
       select: { equipmentId: true },
     });
     const operationalIds = new Set(gymEq.map((g) => g.equipmentId));
+    const { catalogById, substitutionsBySourceId } = catalogData;
 
     const exercisesWithAlternatives = workout.exercises.map((we) => {
-      const quickAlternatives = we.exercise.substitutionsFrom
-        .map((sub) => sub.substituteExercise)
+      const subs = (substitutionsBySourceId.get(we.exerciseId) ?? [])
+        .slice()
+        .sort((a, b) => a.priority - b.priority);
+
+      const quickAlternatives = subs
+        .map((sub) => catalogById.get(sub.substituteExerciseId))
+        .filter((alt): alt is NonNullable<typeof alt> => Boolean(alt))
         .filter((alt) =>
-          hasRequiredEquipment(
-            alt.requiredEquipment.map((re) => re.equipmentId),
-            operationalIds
-          )
+          hasRequiredEquipment(alt.requiredEquipmentIds, operationalIds)
         )
         .map((alt) => ({
           id: alt.id,

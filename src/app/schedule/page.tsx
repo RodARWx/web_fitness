@@ -1,8 +1,17 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
-import { Calendar, Plus, Trash2, Users, Clock, Sparkles } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import {
+  Calendar,
+  Plus,
+  Trash2,
+  Users,
+  Clock,
+  Sparkles,
+  ExternalLink,
+} from 'lucide-react';
 import { BottomNav } from '@/components/BottomNav';
+import { ScheduleCalendarCard } from '@/components/ScheduleCalendarCard';
 import {
   DAY_LABELS,
   DayScheduleSummary,
@@ -10,6 +19,7 @@ import {
   TrainingGoalType,
   TrainingSplitType,
 } from '@/domain';
+import { invalidateCache, useCachedFetch } from '@/lib/clientCache';
 
 interface UserItem {
   id: string;
@@ -27,40 +37,78 @@ interface GymItem {
   name: string;
 }
 
-export default function SchedulePage() {
-  const [overview, setOverview] = useState<DayScheduleSummary[]>([]);
-  const [users, setUsers] = useState<UserItem[]>([]);
-  const [gyms, setGyms] = useState<GymItem[]>([]);
-  const [loading, setLoading] = useState(true);
+const G_CAL_DAYS: Record<number, string> = {
+  1: 'MO',
+  2: 'TU',
+  3: 'WE',
+  4: 'TH',
+  5: 'FR',
+  6: 'SA',
+  7: 'SU',
+};
 
-  const [userId, setUserId] = useState('');
+function buildGoogleCalendarUrl(
+  dayOfWeek: number,
+  startTime: string,
+  endTime: string,
+  userName: string,
+  gymName: string | null
+): string {
+  const now = new Date();
+  const jsDay = now.getDay();
+  const currentIso = jsDay === 0 ? 7 : jsDay;
+  const diff = (dayOfWeek - currentIso + 7) % 7;
+  const target = new Date(now);
+  target.setDate(now.getDate() + diff);
+
+  const y = target.getFullYear();
+  const m = String(target.getMonth() + 1).padStart(2, '0');
+  const d = String(target.getDate()).padStart(2, '0');
+  const [sh, sm] = startTime.split(':');
+  const [eh, em] = endTime.split(':');
+  const startStr = `${y}${m}${d}T${(sh || '18').padStart(2, '0')}${(sm || '00').padStart(2, '0')}00`;
+  const endStr = `${y}${m}${d}T${(eh || '19').padStart(2, '0')}${(em || '30').padStart(2, '0')}00`;
+
+  const params = new URLSearchParams({
+    action: 'TEMPLATE',
+    text: `Entreno DuoFit (${userName})`,
+    dates: `${startStr}/${endStr}`,
+    recur: `RRULE:FREQ=WEEKLY;BYDAY=${G_CAL_DAYS[dayOfWeek] ?? 'MO'}`,
+    location: gymName ?? 'Gimnasio',
+    details: 'Sesión agendada desde DuoFit',
+  });
+  return `https://calendar.google.com/calendar/render?${params.toString()}`;
+}
+
+export default function SchedulePage() {
+  const {
+    data: scheduleData,
+    loading,
+    refresh: loadSchedule,
+  } = useCachedFetch<{
+    overview?: DayScheduleSummary[];
+    users?: UserItem[];
+    gyms?: GymItem[];
+  }>('/api/schedule');
+
+  const overview = scheduleData?.overview ?? [];
+  const users = scheduleData?.users ?? [];
+  const gyms = scheduleData?.gyms ?? [];
+
+  const [userId, setUserId] = useState(() => scheduleData?.users?.[0]?.id ?? '');
   const [togetherMode, setTogetherMode] = useState(false);
   const [dayOfWeek, setDayOfWeek] = useState(1);
   const [startTime, setStartTime] = useState('18:00');
   const [endTime, setEndTime] = useState('19:30');
-  const [preferredGymId, setPreferredGymId] = useState('');
+  const [preferredGymId, setPreferredGymId] = useState(
+    () => scheduleData?.gyms?.[0]?.id ?? ''
+  );
   const [saving, setSaving] = useState(false);
 
-  const loadSchedule = useCallback(async () => {
-    setLoading(true);
-    try {
-      const res = await fetch('/api/schedule', { cache: 'no-store' });
-      const data = await res.json();
-      setOverview(data.overview ?? []);
-      const uList: UserItem[] = data.users ?? [];
-      const gList: GymItem[] = data.gyms ?? [];
-      setUsers(uList);
-      setGyms(gList);
-      if (!userId && uList[0]) setUserId(uList[0].id);
-      if (!preferredGymId && gList[0]) setPreferredGymId(gList[0].id);
-    } finally {
-      setLoading(false);
-    }
-  }, [userId, preferredGymId]);
-
   useEffect(() => {
-    void loadSchedule();
-  }, [loadSchedule]);
+    if (!userId && users[0]) setUserId(users[0].id);
+    if (!preferredGymId && gyms[0]) setPreferredGymId(gyms[0].id);
+  }, [users, gyms, userId, preferredGymId]);
 
   const handleAddSlot = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -89,6 +137,7 @@ export default function SchedulePage() {
         body: JSON.stringify(payload),
       });
       if (res.ok) {
+        invalidateCache('/api/schedule/calendar');
         await loadSchedule();
       }
     } finally {
@@ -98,6 +147,7 @@ export default function SchedulePage() {
 
   const handleDeleteSlot = async (id: string) => {
     await fetch(`/api/schedule?id=${id}`, { method: 'DELETE' });
+    invalidateCache('/api/schedule/calendar');
     void loadSchedule();
   };
 
@@ -295,7 +345,8 @@ export default function SchedulePage() {
       )}
         </div>
 
-        <div className="lg:col-span-7">
+        <div className="space-y-4 lg:col-span-7">
+      <ScheduleCalendarCard users={users} />
       {/* Vista por día de la semana */}
       {loading ? (
         <p className="py-6 text-center text-xs text-zinc-400">
@@ -352,13 +403,30 @@ export default function SchedulePage() {
                           </span>
                         )}
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => handleDeleteSlot(slot.id)}
-                        className="text-zinc-500 hover:text-red-400"
-                      >
-                        <Trash2 className="h-3.5 w-3.5" />
-                      </button>
+                      <div className="flex items-center gap-2">
+                        <a
+                          href={buildGoogleCalendarUrl(
+                            day.dayOfWeek,
+                            slot.startTime,
+                            slot.endTime,
+                            slot.userName,
+                            slot.gymName
+                          )}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          title="Agregar a Google Calendar"
+                          className="text-blue-400 hover:text-blue-300"
+                        >
+                          <ExternalLink className="h-3.5 w-3.5" />
+                        </a>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteSlot(slot.id)}
+                          className="text-zinc-500 hover:text-red-400"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
                     </div>
                   ))}
                 </div>

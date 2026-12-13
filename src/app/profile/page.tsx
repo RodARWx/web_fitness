@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
   Target,
@@ -14,6 +14,7 @@ import { BottomNav } from '@/components/BottomNav';
 import { BodyMeasurementsCard } from '@/components/BodyMeasurementsCard';
 import { UserAvatar } from '@/components/UserAvatar';
 import { WebPushSetup } from '@/components/WebPushSetup';
+import { useCachedFetch } from '@/lib/clientCache';
 import { TRAINING_GOAL_PRESETS, TrainingGoalType } from '@/domain';
 import {
   BG_COLOR_SWATCHES,
@@ -77,9 +78,17 @@ async function compressAvatarFile(file: File): Promise<string> {
 }
 
 export default function ProfileSetupPage() {
-  const [profiles, setProfiles] = useState<ProfileRecord[]>([]);
+  const {
+    data: authData,
+    loading,
+    refresh: refreshProfiles,
+  } = useCachedFetch<{
+    activeUser?: { id: string } | null;
+    profiles?: ProfileRecord[];
+  }>('/api/auth/me', { staleTimeMs: 30_000 });
+
+  const profiles = authData?.profiles ?? [];
   const [selectedId, setSelectedId] = useState<string>('');
-  const [loading, setLoading] = useState(true);
 
   const [name, setName] = useState('');
   const [trainingGoal, setTrainingGoal] =
@@ -119,32 +128,24 @@ export default function ProfileSetupPage() {
     setPhotoError(null);
   };
 
-  const loadProfiles = useCallback(async () => {
-    setLoading(true);
-    try {
-      const res = await fetch('/api/auth/me', { cache: 'no-store' });
-      const data = await res.json();
-      const list: ProfileRecord[] = data.profiles ?? [];
-      setProfiles(list);
-      setSelectedId((prev) => {
-        const target =
-          list.find((p) => p.id === prev) ??
-          list.find((p) => p.id === data.activeUser?.id) ??
-          list[0];
-        if (target) {
-          hydrateForm(target);
-          return target.id;
-        }
-        return '';
-      });
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
   useEffect(() => {
-    void loadProfiles();
-  }, [loadProfiles]);
+    if (profiles.length === 0) return;
+    setSelectedId((prev) => {
+      const target =
+        profiles.find((p) => p.id === prev) ??
+        profiles.find((p) => p.id === authData?.activeUser?.id) ??
+        profiles[0];
+      if (target && target.id !== prev) {
+        hydrateForm(target);
+        return target.id;
+      }
+      return prev || target?.id || '';
+    });
+  }, [profiles, authData?.activeUser?.id]);
+
+  const loadProfiles = async () => {
+    await refreshProfiles();
+  };
 
   const persistActiveProfile = async (slug?: string) => {
     if (!slug) return;

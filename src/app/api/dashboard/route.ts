@@ -20,11 +20,16 @@ export async function GET() {
           avatarUrl: true,
           workoutLogs: {
             where: { status: 'COMPLETED', completedAt: { gte: sevenDaysAgo } },
-            orderBy: { completedAt: 'desc' },
+            select: {
+              sessionScore: true,
+              consistencyScore: true,
+              intensityScore: true,
+              prBonusScore: true,
+              prCount: true,
+            },
           },
           achievements: {
-            include: { achievement: true },
-            orderBy: { unlockedAt: 'desc' },
+            select: { achievementId: true },
           },
           _count: {
             select: {

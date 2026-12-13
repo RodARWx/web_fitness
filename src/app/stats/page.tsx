@@ -3,7 +3,9 @@
 import { useEffect, useState } from 'react';
 import { BarChart3, TrendingUp, AlignLeft } from 'lucide-react';
 import { BottomNav } from '@/components/BottomNav';
+import { PageSkeleton } from '@/components/PageSkeleton';
 import { ChartDatum, ChartType, StatsChart } from '@/components/StatsChart';
+import { useCachedFetch } from '@/lib/clientCache';
 import { getProfileTheme } from '@/lib/theme';
 
 type MetricKey = 'score' | 'strength' | 'weight' | 'muscle';
@@ -22,26 +24,29 @@ interface UserStats {
 }
 
 export default function StatsPage() {
-  const [users, setUsers] = useState<UserStats[]>([]);
-  const [selectedUserId, setSelectedUserId] = useState('');
+  const { data: statsData, loading } = useCachedFetch<{ users?: UserStats[] }>(
+    '/api/stats'
+  );
+  const { data: authData } = useCachedFetch<{
+    activeUser?: { id: string } | null;
+  }>('/api/auth/me', { staleTimeMs: 30_000 });
+
+  const users = statsData?.users ?? [];
+  const [selectedUserId, setSelectedUserId] = useState(() => {
+    const preferred =
+      users.find((u) => u.id === authData?.activeUser?.id) ?? users[0];
+    return preferred?.id ?? '';
+  });
   const [metric, setMetric] = useState<MetricKey>('strength');
   const [chartType, setChartType] = useState<ChartType>('horizontal');
-  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    Promise.all([
-      fetch('/api/stats', { cache: 'no-store' }).then((r) => r.json()),
-      fetch('/api/auth/me', { cache: 'no-store' }).then((r) => r.json()),
-    ])
-      .then(([statsData, authData]) => {
-        const list: UserStats[] = statsData.users ?? [];
-        setUsers(list);
-        const preferred =
-          list.find((u) => u.id === authData?.activeUser?.id) ?? list[0];
-        if (preferred) setSelectedUserId(preferred.id);
-      })
-      .finally(() => setLoading(false));
-  }, []);
+    if (!selectedUserId && users.length > 0) {
+      const preferred =
+        users.find((u) => u.id === authData?.activeUser?.id) ?? users[0];
+      if (preferred) setSelectedUserId(preferred.id);
+    }
+  }, [users, authData, selectedUserId]);
 
   const active = users.find((u) => u.id === selectedUserId);
   const theme = getProfileTheme(active?.themePreset, active?.accentColor);
@@ -81,11 +86,12 @@ export default function StatsPage() {
     }
   };
 
-  if (loading) {
+  if (loading && !statsData) {
     return (
-      <div className="flex min-h-screen items-center justify-center text-sm text-zinc-400">
-        Cargando estadísticas...
-      </div>
+      <>
+        <PageSkeleton cards={3} />
+        <BottomNav />
+      </>
     );
   }
 

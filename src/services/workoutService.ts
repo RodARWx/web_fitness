@@ -13,31 +13,24 @@ import {
 import { prisma } from '@/lib/prisma';
 import { evaluateAndUnlockAchievements } from './achievementService';
 
-export async function buildPlanForUser(params: {
-  userId: string;
-  routineId: string;
-  gymId: string;
-  availableMinutes?: number | null;
-}): Promise<SessionPlan> {
-  const [routine, exercises, substitutions, gymEquipment, baselines] =
-    await Promise.all([
-      prisma.routine.findUniqueOrThrow({
-        where: { id: params.routineId },
-        include: {
-          exercises: { orderBy: { orderIndex: 'asc' } },
-        },
-      }),
-      prisma.exercise.findMany({
-        include: { requiredEquipment: true },
-      }),
-      prisma.exerciseSubstitution.findMany(),
-      prisma.gymEquipment.findMany({
-        where: { gymId: params.gymId, isOperational: true },
-      }),
-      prisma.userExerciseBaseline.findMany({
-        where: { userId: params.userId },
-      }),
-    ]);
+const CATALOG_TTL_MS = 5 * 60 * 1000;
+let catalogCache: {
+  expiresAt: number;
+  catalogById: Map<string, ExerciseCatalogItem>;
+  substitutionsBySourceId: Map<string, SubstitutionRule[]>;
+} | null = null;
+
+export async function getExerciseCatalogAndSubstitutions() {
+  if (catalogCache && Date.now() < catalogCache.expiresAt) {
+    return catalogCache;
+  }
+
+  const [exercises, substitutions] = await Promise.all([
+    prisma.exercise.findMany({
+      include: { requiredEquipment: true },
+    }),
+    prisma.exerciseSubstitution.findMany(),
+  ]);
 
   const catalogById = new Map<string, ExerciseCatalogItem>();
   for (const ex of exercises) {
@@ -65,6 +58,40 @@ export async function buildPlanForUser(params: {
     });
     substitutionsBySourceId.set(sub.sourceExerciseId, list);
   }
+
+  catalogCache = {
+    expiresAt: Date.now() + CATALOG_TTL_MS,
+    catalogById,
+    substitutionsBySourceId,
+  };
+
+  return catalogCache;
+}
+
+export async function buildPlanForUser(params: {
+  userId: string;
+  routineId: string;
+  gymId: string;
+  availableMinutes?: number | null;
+}): Promise<SessionPlan> {
+  const [routine, catalogData, gymEquipment, baselines] = await Promise.all([
+    prisma.routine.findUniqueOrThrow({
+      where: { id: params.routineId },
+      include: {
+        exercises: { orderBy: { orderIndex: 'asc' } },
+      },
+    }),
+    getExerciseCatalogAndSubstitutions(),
+    prisma.gymEquipment.findMany({
+      where: { gymId: params.gymId, isOperational: true },
+      select: { equipmentId: true },
+    }),
+    prisma.userExerciseBaseline.findMany({
+      where: { userId: params.userId },
+    }),
+  ]);
+
+  const { catalogById, substitutionsBySourceId } = catalogData;
 
   const operationalGymEquipmentIds = new Set(
     gymEquipment.map((ge) => ge.equipmentId)

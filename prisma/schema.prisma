@@ -85,6 +85,7 @@ model User {
   sentNotifications     PartnerNotification[] @relation("NotificationSender")
   receivedNotifications PartnerNotification[] @relation("NotificationRecipient")
   bodyMeasurements      BodyMeasurement[]
+  scheduleAttendances   ScheduleAttendance[]
 
   @@map("users")
 }
@@ -436,4 +437,26 @@ model BodyMeasurement {
 
   @@index([userId, recordedAt])
   @@map("body_measurements")
+}
+
+enum AttendanceStatus {
+  COMPLETED
+  MISSED
+  EXCUSED
+}
+
+model ScheduleAttendance {
+  id        String           @id @default(cuid())
+  userId    String
+  dateKey   String           // Formato "YYYY-MM-DD"
+  status    AttendanceStatus @default(MISSED)
+  note      String?
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, dateKey])
+  @@index([userId, dateKey])
+  @@map("schedule_attendances")
 }

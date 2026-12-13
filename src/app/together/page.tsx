@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { MapPin, Clock, Users, Play, Plus } from 'lucide-react';
 import { BottomNav } from '@/components/BottomNav';
+import { PageSkeleton } from '@/components/PageSkeleton';
+import { useCachedFetch } from '@/lib/clientCache';
 
 interface GymOption {
   id: string;
@@ -34,34 +36,43 @@ interface ActiveSessionItem {
 
 export default function TogetherCheckInPage() {
   const router = useRouter();
-  const [loading, setLoading] = useState(true);
-  const [gyms, setGyms] = useState<GymOption[]>([]);
-  const [users, setUsers] = useState<PartnerOption[]>([]);
-  const [activeSessions, setActiveSessions] = useState<ActiveSessionItem[]>([]);
+  const { data: togetherData, loading } = useCachedFetch<{
+    gyms?: GymOption[];
+    users?: PartnerOption[];
+    activeSessions?: ActiveSessionItem[];
+  }>('/api/together/options');
 
-  const [selectedGymId, setSelectedGymId] = useState('');
-  const [routineByUser, setRoutineByUser] = useState<Record<string, string>>({});
+  const gyms = togetherData?.gyms ?? [];
+  const users = togetherData?.users ?? [];
+  const activeSessions = togetherData?.activeSessions ?? [];
+
+  const [selectedGymId, setSelectedGymId] = useState(
+    () => togetherData?.gyms?.[0]?.id ?? ''
+  );
+  const [routineByUser, setRoutineByUser] = useState<Record<string, string>>(
+    () => {
+      const defaults: Record<string, string> = {};
+      for (const u of togetherData?.users ?? []) {
+        if (u.routines[0]) defaults[u.id] = u.routines[0].id;
+      }
+      return defaults;
+    }
+  );
   const [targetEndTime, setTargetEndTime] = useState('');
   const [starting, setStarting] = useState(false);
 
   useEffect(() => {
-    fetch('/api/together/options', { cache: 'no-store' })
-      .then((r) => r.json())
-      .then((data) => {
-        const gList: GymOption[] = data.gyms ?? [];
-        const uList: PartnerOption[] = data.users ?? [];
-        setGyms(gList);
-        setUsers(uList);
-        setActiveSessions(data.activeSessions ?? []);
-        if (gList[0]) setSelectedGymId(gList[0].id);
-        const defaults: Record<string, string> = {};
-        for (const u of uList) {
-          if (u.routines[0]) defaults[u.id] = u.routines[0].id;
-        }
-        setRoutineByUser(defaults);
-      })
-      .finally(() => setLoading(false));
-  }, []);
+    if (!selectedGymId && gyms[0]) {
+      setSelectedGymId(gyms[0].id);
+    }
+    if (users.length > 0 && Object.keys(routineByUser).length === 0) {
+      const defaults: Record<string, string> = {};
+      for (const u of users) {
+        if (u.routines[0]) defaults[u.id] = u.routines[0].id;
+      }
+      if (Object.keys(defaults).length > 0) setRoutineByUser(defaults);
+    }
+  }, [gyms, users, selectedGymId, routineByUser]);
 
   const handleStartTogether = async () => {
     if (!selectedGymId || starting) return;
@@ -91,11 +102,12 @@ export default function TogetherCheckInPage() {
     }
   };
 
-  if (loading) {
+  if (loading && !togetherData) {
     return (
-      <div className="flex min-h-screen items-center justify-center text-sm text-zinc-400">
-        Cargando modo pareja...
-      </div>
+      <>
+        <PageSkeleton cards={3} />
+        <BottomNav />
+      </>
     );
   }
 

@@ -1,11 +1,42 @@
 'use client';
 
+import { useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Trophy, User, Users, MapPin, Calendar } from 'lucide-react';
+import { fetchWithDedup, getCachedData } from '@/lib/clientCache';
+
+const TAB_PREFETCH_ENDPOINTS: Record<string, string[]> = {
+  '/': ['/api/dashboard', '/api/notifications/inbox'],
+  '/solo': ['/api/auth/me', '/api/checkin/options'],
+  '/together': ['/api/together/options'],
+  '/schedule': ['/api/schedule'],
+  '/gyms': ['/api/gyms'],
+};
+
+function prefetchTab(href: string) {
+  const endpoints = TAB_PREFETCH_ENDPOINTS[href];
+  if (!endpoints) return;
+  for (const url of endpoints) {
+    if (getCachedData(url) === undefined) {
+      void fetchWithDedup(url).catch(() => undefined);
+    }
+  }
+}
 
 export function BottomNav() {
   const pathname = usePathname();
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      for (const href of Object.keys(TAB_PREFETCH_ENDPOINTS)) {
+        if (href !== pathname) {
+          prefetchTab(href);
+        }
+      }
+    }, 600);
+    return () => clearTimeout(timer);
+  }, [pathname]);
 
   const items = [
     { href: '/', label: 'Inicio', icon: Trophy, active: pathname === '/' },
@@ -50,6 +81,8 @@ export function BottomNav() {
               <Link
                 key={item.href}
                 href={item.href}
+                onMouseEnter={() => prefetchTab(item.href)}
+                onTouchStart={() => prefetchTab(item.href)}
                 style={
                   item.active
                     ? {

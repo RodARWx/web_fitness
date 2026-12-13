@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Plus, Pencil, Trash2, Sparkles } from 'lucide-react';
 import { BottomNav } from '@/components/BottomNav';
 import {
@@ -14,6 +14,7 @@ import {
   TrainingGoalType,
   TrainingSplitType,
 } from '@/domain';
+import { invalidateCache, useCachedFetch } from '@/lib/clientCache';
 import { getProfileTheme } from '@/lib/theme';
 import { getMuscleLabel, MUSCLE_COLORS } from '@/lib/muscleLabels';
 
@@ -41,10 +42,38 @@ interface RoutineData {
 }
 
 export default function RoutinesPage() {
-  const [users, setUsers] = useState<UserSummary[]>([]);
-  const [selectedUserId, setSelectedUserId] = useState('');
-  const [routines, setRoutines] = useState<RoutineData[]>([]);
-  const [catalog, setCatalog] = useState<CatalogExerciseOption[]>([]);
+  const { data: authData } = useCachedFetch<{
+    activeUser?: { id: string } | null;
+    profiles?: UserSummary[];
+  }>('/api/auth/me', { staleTimeMs: 30_000 });
+  const { data: exData } = useCachedFetch<{
+    exercises?: CatalogExerciseOption[];
+  }>('/api/exercises', { staleTimeMs: 5 * 60_000 });
+
+  const users = authData?.profiles ?? [];
+  const catalog = exData?.exercises ?? [];
+  const [selectedUserId, setSelectedUserId] = useState(
+    () => authData?.activeUser?.id ?? authData?.profiles?.[0]?.id ?? ''
+  );
+
+  useEffect(() => {
+    if (!selectedUserId && users.length > 0) {
+      setSelectedUserId(authData?.activeUser?.id ?? users[0]?.id ?? '');
+    }
+  }, [authData, users, selectedUserId]);
+
+  const { data: routinesData, refresh: refreshRoutines } = useCachedFetch<{
+    routines?: RoutineData[];
+  }>(selectedUserId ? `/api/routines?userId=${selectedUserId}` : null);
+
+  const routines = routinesData?.routines ?? [];
+  const loadRoutines = async () => {
+    invalidateCache('/api/checkin/options');
+    invalidateCache('/api/together/options');
+    invalidateCache('plan:');
+    await refreshRoutines();
+  };
+
   const [showBuilder, setShowBuilder] = useState(false);
   const [editingRoutine, setEditingRoutine] = useState<RoutineData | null>(
     null
@@ -52,32 +81,6 @@ export default function RoutinesPage() {
   const [selectedSplit, setSelectedSplit] =
     useState<TrainingSplitType>('UPPER_LOWER');
   const [generatingSplit, setGeneratingSplit] = useState(false);
-
-  useEffect(() => {
-    Promise.all([
-      fetch('/api/auth/me', { cache: 'no-store' }).then((r) => r.json()),
-      fetch('/api/exercises', { cache: 'no-store' }).then((r) => r.json()),
-    ]).then(([authData, exData]) => {
-      const list: UserSummary[] = authData.profiles ?? [];
-      setUsers(list);
-      setCatalog(exData.exercises ?? []);
-      const initial = authData.activeUser?.id ?? list[0]?.id ?? '';
-      setSelectedUserId(initial);
-    });
-  }, []);
-
-  const loadRoutines = useCallback(async () => {
-    if (!selectedUserId) return;
-    const res = await fetch(`/api/routines?userId=${selectedUserId}`, {
-      cache: 'no-store',
-    });
-    const data = await res.json();
-    setRoutines(data.routines ?? []);
-  }, [selectedUserId]);
-
-  useEffect(() => {
-    void loadRoutines();
-  }, [loadRoutines]);
 
   const activeUser = users.find((u) => u.id === selectedUserId);
   const theme = getProfileTheme(activeUser?.themePreset, activeUser?.accentColor);

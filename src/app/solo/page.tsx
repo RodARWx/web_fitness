@@ -1,44 +1,42 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
 import { LogOut } from 'lucide-react';
 import { BottomNav } from '@/components/BottomNav';
 import { CheckInView } from '@/components/CheckInView';
+import { PageSkeleton } from '@/components/PageSkeleton';
 import { ProfileOption, ProfileSelector } from '@/components/ProfileSelector';
-
+import { invalidateCache, useCachedFetch } from '@/lib/clientCache';
 import { getProfileTheme } from '@/lib/theme';
 
+interface AuthMeResponse {
+  activeUser: ProfileOption | null;
+  profiles: ProfileOption[];
+}
+
 export default function SoloPage() {
-  const [loading, setLoading] = useState(true);
-  const [activeUser, setActiveUser] = useState<ProfileOption | null>(null);
-  const [profiles, setProfiles] = useState<ProfileOption[]>([]);
+  const { data, loading, refresh, mutate } = useCachedFetch<AuthMeResponse>(
+    '/api/auth/me',
+    { staleTimeMs: 30_000 }
+  );
 
-  const loadAuth = useCallback(async () => {
-    setLoading(true);
-    try {
-      const res = await fetch('/api/auth/me', { cache: 'no-store' });
-      const data = await res.json();
-      setActiveUser(data.activeUser ?? null);
-      setProfiles(data.profiles ?? []);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    void loadAuth();
-  }, [loadAuth]);
+  const activeUser = data?.activeUser ?? null;
+  const profiles = data?.profiles ?? [];
 
   const handleSwitchProfile = async () => {
     await fetch('/api/auth/logout', { method: 'POST' });
-    setActiveUser(null);
+    mutate((prev) => ({
+      activeUser: null,
+      profiles: prev?.profiles ?? [],
+    }));
+    invalidateCache('/api/checkin/options');
   };
 
-  if (loading) {
+  if (loading && !data) {
     return (
-      <div className="flex min-h-screen items-center justify-center text-sm text-zinc-400">
-        Cargando perfiles...
-      </div>
+      <>
+        <PageSkeleton cards={3} />
+        <BottomNav />
+      </>
     );
   }
 
@@ -48,7 +46,8 @@ export default function SoloPage() {
         <ProfileSelector
           profiles={profiles}
           onAuthenticated={() => {
-            void loadAuth();
+            invalidateCache('/api/checkin/options');
+            void refresh();
           }}
         />
         <BottomNav />

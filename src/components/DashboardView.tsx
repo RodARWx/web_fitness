@@ -1,6 +1,5 @@
 'use client';
 
-import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
   Trophy,
@@ -19,6 +18,8 @@ import {
 } from 'lucide-react';
 import type { DayScheduleSummary } from '@/domain';
 import { UserAvatar } from '@/components/UserAvatar';
+import { PageSkeleton } from '@/components/PageSkeleton';
+import { useCachedFetch } from '@/lib/clientCache';
 
 interface Competitor {
   id: string;
@@ -54,52 +55,48 @@ interface RecentLogItem {
   gym: { name: string };
 }
 
-export function DashboardView() {
-  const [loading, setLoading] = useState(true);
-  const [competitors, setCompetitors] = useState<Competitor[]>([]);
-  const [achievements, setAchievements] = useState<AchievementItem[]>([]);
-  const [recentLogs, setRecentLogs] = useState<RecentLogItem[]>([]);
-  const [gymsCount, setGymsCount] = useState(0);
-  const [weeklySchedule, setWeeklySchedule] = useState<DayScheduleSummary[]>(
-    []
-  );
-  const [activeSessions, setActiveSessions] = useState<
-    {
-      id: string;
-      gym: { name: string };
-      user: { id: string; name: string; accentColor: string };
-    }[]
-  >([]);
-  const [notifications, setNotifications] = useState<
-    {
-      id: string;
-      title: string;
-      body: string;
-      sender: { name: string; accentColor: string };
-    }[]
-  >([]);
+interface DashboardPayload {
+  competitors?: Competitor[];
+  allAchievements?: AchievementItem[];
+  recentLogs?: RecentLogItem[];
+  gymsCount?: number;
+  weeklySchedule?: DayScheduleSummary[];
+  activeSessions?: {
+    id: string;
+    gym: { name: string };
+    user: { id: string; name: string; accentColor: string };
+  }[];
+}
 
-  useEffect(() => {
-    Promise.all([
-      fetch('/api/dashboard', { cache: 'no-store' }).then((r) => r.json()),
-      fetch('/api/notifications/inbox', { cache: 'no-store' }).then((r) =>
-        r.json()
-      ),
-    ])
-      .then(([data, notifData]) => {
-        setCompetitors(data.competitors ?? []);
-        setAchievements(data.allAchievements ?? []);
-        setRecentLogs(data.recentLogs ?? []);
-        setGymsCount(data.gymsCount ?? 0);
-        setWeeklySchedule(data.weeklySchedule ?? []);
-        setNotifications(notifData.notifications ?? []);
-        setActiveSessions(data.activeSessions ?? []);
-      })
-      .finally(() => setLoading(false));
-  }, []);
+interface InboxPayload {
+  notifications?: {
+    id: string;
+    title: string;
+    body: string;
+    sender: { name: string; accentColor: string };
+  }[];
+}
+
+export function DashboardView() {
+  const { data: dashData, loading: dashLoading } =
+    useCachedFetch<DashboardPayload>('/api/dashboard');
+  const {
+    data: inboxData,
+    mutate: mutateInbox,
+  } = useCachedFetch<InboxPayload>('/api/notifications/inbox');
+
+  const competitors = dashData?.competitors ?? [];
+  const achievements = dashData?.allAchievements ?? [];
+  const recentLogs = dashData?.recentLogs ?? [];
+  const gymsCount = dashData?.gymsCount ?? 0;
+  const weeklySchedule = dashData?.weeklySchedule ?? [];
+  const activeSessions = dashData?.activeSessions ?? [];
+  const notifications = inboxData?.notifications ?? [];
 
   const dismissNotification = async (id: string) => {
-    setNotifications((prev) => prev.filter((n) => n.id !== id));
+    mutateInbox((prev) => ({
+      notifications: (prev?.notifications ?? []).filter((n) => n.id !== id),
+    }));
     await fetch('/api/notifications/inbox', {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
@@ -107,12 +104,8 @@ export function DashboardView() {
     });
   };
 
-  if (loading) {
-    return (
-      <div className="flex min-h-screen items-center justify-center text-sm text-zinc-400">
-        Cargando DuoFit...
-      </div>
-    );
+  if (dashLoading && !dashData) {
+    return <PageSkeleton cards={4} />;
   }
 
   const maxScore = Math.max(1, ...competitors.map((c) => c.weeklyScore));

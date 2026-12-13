@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
+import { fetchWithDedup } from '@/lib/clientCache';
 import { applyGlobalTheme, parseThemePreset } from '@/lib/theme';
 
 export function ThemeSync() {
@@ -20,8 +21,10 @@ export function ThemeSync() {
     }
 
     let cancelled = false;
-    fetch('/api/auth/me', { cache: 'no-store' })
-      .then((res) => (res.ok ? res.json() : null))
+    fetchWithDedup<{
+      activeUser?: { themePreset?: string; accentColor?: string } | null;
+      profiles?: { themePreset?: string; accentColor?: string }[];
+    }>('/api/auth/me')
       .then((data) => {
         if (cancelled || !data) return;
         const target = data.activeUser ?? data.profiles?.[0];

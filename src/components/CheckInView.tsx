@@ -11,7 +11,11 @@ import {
   Sparkles,
 } from 'lucide-react';
 import type { SessionPlan } from '@/domain';
-
+import {
+  getCachedData,
+  setCachedData,
+  useCachedFetch,
+} from '@/lib/clientCache';
 import { getProfileTheme } from '@/lib/theme';
 
 interface GymOption {
@@ -40,32 +44,43 @@ export function CheckInView({
 }: CheckInViewProps) {
   const theme = getProfileTheme(themePreset, accentColor);
   const router = useRouter();
-  const [gyms, setGyms] = useState<GymOption[]>([]);
-  const [routines, setRoutines] = useState<RoutineOption[]>([]);
-  const [activeWorkoutId, setActiveWorkoutId] = useState<string | null>(null);
+  const { data: optionsData, mutate: mutateOptions } = useCachedFetch<{
+    gyms?: GymOption[];
+    routines?: RoutineOption[];
+    activeWorkout?: { id: string } | null;
+  }>('/api/checkin/options');
 
-  const [selectedGymId, setSelectedGymId] = useState<string>('');
-  const [selectedRoutineId, setSelectedRoutineId] = useState<string>('');
+  const gyms = optionsData?.gyms ?? [];
+  const routines = optionsData?.routines ?? [];
+  const activeWorkoutId = optionsData?.activeWorkout?.id ?? null;
+
+  const [selectedGymId, setSelectedGymId] = useState<string>(
+    () => optionsData?.gyms?.[0]?.id ?? ''
+  );
+  const [selectedRoutineId, setSelectedRoutineId] = useState<string>(
+    () => optionsData?.routines?.[0]?.id ?? ''
+  );
   const [targetEndTime, setTargetEndTime] = useState<string>('');
   const [previewPlan, setPreviewPlan] = useState<SessionPlan | null>(null);
   const [loadingPlan, setLoadingPlan] = useState(false);
   const [starting, setStarting] = useState(false);
 
   useEffect(() => {
-    fetch('/api/checkin/options')
-      .then((r) => r.json())
-      .then((data) => {
-        setGyms(data.gyms ?? []);
-        setRoutines(data.routines ?? []);
-        if (data.gyms?.[0]) setSelectedGymId(data.gyms[0].id);
-        if (data.routines?.[0]) setSelectedRoutineId(data.routines[0].id);
-        if (data.activeWorkout?.id) setActiveWorkoutId(data.activeWorkout.id);
-      });
-  }, []);
+    if (!selectedGymId && gyms[0]) setSelectedGymId(gyms[0].id);
+    if (!selectedRoutineId && routines[0]) setSelectedRoutineId(routines[0].id);
+  }, [gyms, routines, selectedGymId, selectedRoutineId]);
 
   useEffect(() => {
     if (!selectedGymId || !selectedRoutineId) return;
-    setLoadingPlan(true);
+    const planKey = `plan:${selectedGymId}:${selectedRoutineId}:${targetEndTime}`;
+    const cachedPlan = getCachedData<SessionPlan>(planKey);
+    if (cachedPlan) {
+      setPreviewPlan(cachedPlan);
+    } else {
+      setLoadingPlan(true);
+    }
+
+    let cancelled = false;
     fetch('/api/workout/plan', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -77,9 +92,18 @@ export function CheckInView({
     })
       .then((r) => r.json())
       .then((data) => {
-        if (data.plan) setPreviewPlan(data.plan);
+        if (!cancelled && data.plan) {
+          setCachedData(planKey, data.plan);
+          setPreviewPlan(data.plan);
+        }
       })
-      .finally(() => setLoadingPlan(false));
+      .finally(() => {
+        if (!cancelled) setLoadingPlan(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
   }, [selectedGymId, selectedRoutineId, targetEndTime]);
 
   const handleStart = async () => {
@@ -137,7 +161,10 @@ export function CheckInView({
               await fetch(`/api/workout/${activeWorkoutId}`, {
                 method: 'DELETE',
               });
-              setActiveWorkoutId(null);
+              mutateOptions((prev) => ({
+                ...prev,
+                activeWorkout: null,
+              }));
             }}
             className="rounded-xl border border-red-500/30 bg-red-950/30 px-2.5 py-1.5 text-[11px] font-semibold text-red-300"
           >

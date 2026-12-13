@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useState } from 'react';
 import { MapPin, Plus, Wrench, CheckCircle2, Pencil, Trash2 } from 'lucide-react';
 import { BottomNav } from '@/components/BottomNav';
 import { DeleteGymModal } from '@/components/DeleteGymModal';
@@ -9,6 +9,7 @@ import {
   EquipmentCatalogOption,
   NewGymWizard,
 } from '@/components/NewGymWizard';
+import { invalidateCache, useCachedFetch } from '@/lib/clientCache';
 
 interface GymEquipmentItem {
   id: string;
@@ -26,9 +27,18 @@ interface GymItem {
 }
 
 export default function GymsPage() {
-  const [gyms, setGyms] = useState<GymItem[]>([]);
-  const [catalog, setCatalog] = useState<EquipmentCatalogOption[]>([]);
-  const [loading, setLoading] = useState(true);
+  const {
+    data: gymsData,
+    loading,
+    refresh: loadGyms,
+    mutate,
+  } = useCachedFetch<{
+    gyms?: GymItem[];
+    equipmentCatalog?: EquipmentCatalogOption[];
+  }>('/api/gyms');
+
+  const gyms = gymsData?.gyms ?? [];
+  const catalog = gymsData?.equipmentCatalog ?? [];
   const [showWizard, setShowWizard] = useState(false);
   const [editingGym, setEditingGym] = useState<EditableGymData | null>(null);
   const [deletingGym, setDeletingGym] = useState<{
@@ -36,32 +46,32 @@ export default function GymsPage() {
     name: string;
   } | null>(null);
 
-  const loadGyms = useCallback(async () => {
-    setLoading(true);
-    try {
-      const res = await fetch('/api/gyms', { cache: 'no-store' });
-      const data = await res.json();
-      setGyms(data.gyms ?? []);
-      setCatalog(data.equipmentCatalog ?? []);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    void loadGyms();
-  }, [loadGyms]);
-
   const toggleOperational = async (
     gymId: string,
     equipmentId: string,
     current: boolean
   ) => {
+    mutate((prev) => ({
+      ...prev,
+      gyms: (prev?.gyms ?? []).map((g) =>
+        g.id === gymId
+          ? {
+              ...g,
+              equipment: g.equipment.map((eq) =>
+                eq.equipmentId === equipmentId
+                  ? { ...eq, isOperational: !current }
+                  : eq
+              ),
+            }
+          : g
+      ),
+    }));
     await fetch(`/api/gyms/${gymId}/equipment`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ equipmentId, isOperational: !current }),
     });
+    invalidateCache('plan:');
     void loadGyms();
   };
 
